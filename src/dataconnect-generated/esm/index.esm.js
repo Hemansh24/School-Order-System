@@ -178,6 +178,30 @@ export function upsertSharedSchoolWiseDiscount(dcOrVars, vars) {
   return executeMutation(upsertSharedSchoolWiseDiscountRef(dcInstance, inputVars));
 }
 
+export const deleteSharedBooksellerExecutiveRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return mutationRef(dcInstance, 'DeleteSharedBooksellerExecutive', inputVars);
+}
+deleteSharedBooksellerExecutiveRef.operationName = 'DeleteSharedBooksellerExecutive';
+
+export function deleteSharedBooksellerExecutive(dcOrVars, vars) {
+  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
+  return executeMutation(deleteSharedBooksellerExecutiveRef(dcInstance, inputVars));
+}
+
+export const upsertSharedChristianIncumbentRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars, true);
+  dcInstance._useGeneratedSdk();
+  return mutationRef(dcInstance, 'UpsertSharedChristianIncumbent', inputVars);
+}
+upsertSharedChristianIncumbentRef.operationName = 'UpsertSharedChristianIncumbent';
+
+export function upsertSharedChristianIncumbent(dcOrVars, vars) {
+  const { dc: dcInstance, vars: inputVars } = validateArgs(connectorConfig, dcOrVars, vars, true);
+  return executeMutation(upsertSharedChristianIncumbentRef(dcInstance, inputVars));
+}
+
 export const listOrganisationsRef = (dcOrVars, vars) => {
   const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars);
   dcInstance._useGeneratedSdk();
@@ -423,5 +447,44 @@ export function listSharedSchoolWiseDiscounts(dcOrVars, varsOrOptions, options) 
   
   const { dc: dcInstance, vars: inputVars, options: inputOpts } = validateArgsWithOptions(connectorConfig, dcOrVars, varsOrOptions, options, true, false);
   return executeQuery(listSharedSchoolWiseDiscountsRef(dcInstance, inputVars), inputOpts && { fetchPolicy: inputOpts.fetchPolicy });
+}
+
+export const listSharedBooksellerExecutiveKeysRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars);
+  dcInstance._useGeneratedSdk();
+  return queryRef(dcInstance, 'ListSharedBooksellerExecutiveKeys', inputVars);
+}
+listSharedBooksellerExecutiveKeysRef.operationName = 'ListSharedBooksellerExecutiveKeys';
+
+export function listSharedBooksellerExecutiveKeys(dcOrVars, varsOrOptions, options) {
+  
+  const { dc: dcInstance, vars: inputVars, options: inputOpts } = validateArgsWithOptions(connectorConfig, dcOrVars, varsOrOptions, options, true, false);
+  return executeQuery(listSharedBooksellerExecutiveKeysRef(dcInstance, inputVars), inputOpts && { fetchPolicy: inputOpts.fetchPolicy });
+}
+
+export const listSharedChristianIncumbentsRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars);
+  dcInstance._useGeneratedSdk();
+  return queryRef(dcInstance, 'ListSharedChristianIncumbents', inputVars);
+}
+listSharedChristianIncumbentsRef.operationName = 'ListSharedChristianIncumbents';
+
+export function listSharedChristianIncumbents(dcOrVars, varsOrOptions, options) {
+  
+  const { dc: dcInstance, vars: inputVars, options: inputOpts } = validateArgsWithOptions(connectorConfig, dcOrVars, varsOrOptions, options, true, false);
+  return executeQuery(listSharedChristianIncumbentsRef(dcInstance, inputVars), inputOpts && { fetchPolicy: inputOpts.fetchPolicy });
+}
+
+export const listSharedOrderSchoolExecutivesRef = (dcOrVars, vars) => {
+  const { dc: dcInstance, vars: inputVars} = validateArgs(connectorConfig, dcOrVars, vars);
+  dcInstance._useGeneratedSdk();
+  return queryRef(dcInstance, 'ListSharedOrderSchoolExecutives', inputVars);
+}
+listSharedOrderSchoolExecutivesRef.operationName = 'ListSharedOrderSchoolExecutives';
+
+export function listSharedOrderSchoolExecutives(dcOrVars, varsOrOptions, options) {
+  
+  const { dc: dcInstance, vars: inputVars, options: inputOpts } = validateArgsWithOptions(connectorConfig, dcOrVars, varsOrOptions, options, true, false);
+  return executeQuery(listSharedOrderSchoolExecutivesRef(dcInstance, inputVars), inputOpts && { fetchPolicy: inputOpts.fetchPolicy });
 }
 

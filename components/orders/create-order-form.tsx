@@ -22,7 +22,9 @@ import { EndUserTypesPreview } from "@/components/orders/end-user-types-preview"
 import { ExecutivePicker, type ExecutiveOption } from "@/components/orders/executive-picker";
 import { BulkExecutiveDialog } from "@/components/orders/bulk-executive-dialog";
 import { applyExecutiveToSelectedSchools } from "@/lib/school-executives";
+import { allowedExecutiveSources, eligibleExecutiveOptions, type ExecutiveIdentity } from "@/lib/executive-eligibility";
 import { commissionLabel } from "@/lib/commission-label";
+import { CommissionIncumbentSearch } from "@/components/orders/commission-incumbent-search";
 import type { ReorderCustomisation } from "@/lib/services/reorder-customisation";
 
 type BooksellerExecutiveOption = { booksellerExecutiveId: number; incumbentCode: string; name: string; pbsCode: string; contact1: string | null; contact2: string | null };
@@ -64,8 +66,10 @@ type ItemRef = {
 
 type Props = {
   booksellerExecutives?: BooksellerExecutiveOption[];
+  christianExecutives?: { christianIncumbentId: number; incumbentCode: string; name: string; organisationCode: string; religiousHierarchy1: string | null; religiousHierarchy2: string | null; sourceSheetRow: number }[];
   executives?: ExecutiveOption[];
-  executiveDefaults?: { schoolCode: string; incumbentCode: string | null; name: string }[];
+  christianExecutiveGroupCodes?: string[];
+  executiveDefaults?: (ExecutiveIdentity & { schoolCode: string; name: string })[];
   schools: SchoolRef[];
   groups: GroupRef[];
   vendors: VendorRef[];
@@ -114,6 +118,8 @@ export function CreateOrderForm({
   items,
   executives = [],
   booksellerExecutives = [],
+  christianExecutives = [],
+  christianExecutiveGroupCodes = [],
   executiveDefaults = [],
   initialValues,
   reorderSourceId,
@@ -281,6 +287,7 @@ export function CreateOrderForm({
   const selectedCommissionOption = commissionOptions.find(option => option.type === commissionPartyType && option.code === commissionPartyCode
     && (option.type !== "bookseller_executive" || option.booksellerExecutiveId === commissionBooksellerExecutiveId));
   const commissionName = form.watch("sheet1.commissionPartyName");
+  const commissionOrganisationCode = form.watch("sheet1.commissionOrganisationCode");
   const commissionPbsCode = form.watch("sheet1.commissionPbsCode");
   const filteredCommissionOptions = commissionOptions.filter(option => {
     const query = commissionPartyCode.trim().toLowerCase();
@@ -573,22 +580,40 @@ export function CreateOrderForm({
     ? distinctEndUsers(isMultiple ? watchedCombinedSchools : isAllocated ? watchedDescriptiveRows : activeDescriptiveSchool ? [activeDescriptiveSchool] : watchedDescriptiveRows)
     : [];
   const executiveSchoolKey = JSON.stringify(executiveSchools.map(row => row.schoolCode));
+  const eligibleSources = allowedExecutiveSources({
+    booksellerBilling: billingToType === "vendor",
+    christianBilling: christianExecutiveGroupCodes.includes(billingToCode ?? "") || groups.some(group => group.groupType === "Christian" && group.schoolCode === billingToCode),
+    christianEndUsers: isGroup && (christianExecutiveGroupCodes.includes(endUserGroupCode) || groups.some(group => group.groupType === "Christian" && group.schoolCode === endUserGroupCode))
+  });
+  const executiveEligibilityKey = eligibleSources.join(",");
+  const eligibleExecutives = useMemo(() => eligibleExecutiveOptions(executives, booksellerExecutives, christianExecutives, executiveEligibilityKey.split(",") as ("executive" | "bookseller" | "christian")[]),
+    [executives, booksellerExecutives, christianExecutives, executiveEligibilityKey]);
+  const [executiveEligibilityNotice, setExecutiveEligibilityNotice] = useState(false);
   const watchedExecutives = form.watch("schoolExecutives") ?? [];
   useEffect(() => {
     if (!isDraftReady || isReorder) return;
     const codes: string[] = JSON.parse(executiveSchoolKey);
     const retained = new Set(codes);
     const previous = form.getValues("schoolExecutives") ?? [];
-    const next = previous.map(row => ({ ...row, schoolCode: ptCodes[row.schoolCode] ?? row.schoolCode })).filter(row => retained.has(row.schoolCode));
+    const next = previous.map(row => {
+      const mapped = { ...row, schoolCode: ptCodes[row.schoolCode] ?? row.schoolCode };
+      if (row.incumbentCode && !executiveEligibilityKey.split(",").includes(row.executiveSource ?? "executive")) {
+        setExecutiveEligibilityNotice(true);
+        return { ...mapped, incumbentCode: null, name: "", executiveSource: "executive" as const, booksellerExecutiveId: null, christianIncumbentId: null, updateDefault: false };
+      }
+      return mapped;
+    }).filter(row => retained.has(row.schoolCode));
     const seen = new Set([...executiveSeenSchools.current].map(code => ptCodes[code] ?? code));
     for (const schoolCode of codes) {
       if (next.some(row => row.schoolCode === schoolCode)) continue;
-      const saved = !seen.has(schoolCode) ? executiveDefaults.find(row => (ptCodes[row.schoolCode] ?? row.schoolCode) === schoolCode) : undefined;
-      next.push({ schoolCode, incumbentCode: saved?.incumbentCode ?? null, name: saved?.name ?? "", updateDefault: false });
+      const saved = !seen.has(schoolCode) ? executiveDefaults.find(row => (ptCodes[row.schoolCode] ?? row.schoolCode) === schoolCode &&
+        executiveEligibilityKey.split(",").includes(row.executiveSource ?? "executive")) : undefined;
+      next.push({ schoolCode, incumbentCode: saved?.incumbentCode ?? null, name: saved?.name ?? "", executiveSource: saved?.executiveSource,
+        booksellerExecutiveId: saved?.booksellerExecutiveId, christianIncumbentId: saved?.christianIncumbentId, updateDefault: false });
     }
     executiveSeenSchools.current = retained;
     if (JSON.stringify(previous) !== JSON.stringify(next)) form.setValue("schoolExecutives", next, { shouldValidate: true });
-  }, [executiveSchoolKey, executiveDefaults, ptCodes, isDraftReady, isReorder, form]);
+  }, [executiveSchoolKey, executiveDefaults, ptCodes, isDraftReady, isReorder, form, executiveEligibilityKey]);
 
   const categoryOptions = useMemo(
     () =>
@@ -949,13 +974,14 @@ export function CreateOrderForm({
       return <p className="text-sm text-muted">Executive: {saved?.name || "Not assigned"}{saved?.incumbentCode ? ` — ${saved.incumbentCode}` : ""}</p>;
     }
     return <div className="min-w-0">
-      {schoolCode ? <ExecutivePicker options={executives}
+      {schoolCode ? <ExecutivePicker options={eligibleExecutives}
         value={watchedExecutives.find(row => row.schoolCode === schoolCode) ?? { name: "" }}
         onChange={value => {
           const rows = form.getValues("schoolExecutives") ?? [];
           form.setValue("schoolExecutives", [...rows.filter(row => row.schoolCode !== schoolCode), { ...value, schoolCode, updateDefault: true }], { shouldDirty: true, shouldValidate: true });
         }} /> : <Field label="Executive"><input disabled className={`${inputClass} bg-canvas`} placeholder="Choose a school first" /></Field>}
       <p className="mt-1 text-xs text-muted">Optional. Saved changes become this school's default.</p>
+      {executiveEligibilityNotice ? <p role="status" className="mt-1 text-xs text-muted">An executive selection was cleared because its source is unavailable for this billing party and end-user group.</p> : null}
     </div>;
   }
 
@@ -1026,7 +1052,7 @@ export function CreateOrderForm({
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="font-semibold">Participating schools</p>
             <div className="flex flex-wrap gap-2">
-              {!isReorder ? <BulkExecutiveDialog key={`${descriptiveMode}:${endUserGroupCode}`} executives={executives} selectedSchoolCount={executiveSchools.length} disabled={isPending}
+              {!isReorder ? <BulkExecutiveDialog key={`${descriptiveMode}:${endUserGroupCode}:${executiveEligibilityKey}`} executives={eligibleExecutives} selectedSchoolCount={executiveSchools.length} disabled={isPending}
                 onApply={executive => {
                   form.setValue("schoolExecutives", applyExecutiveToSelectedSchools(form.getValues("schoolExecutives") ?? [], form.getValues("combinedSchools"), executive), { shouldDirty: true, shouldValidate: true });
                 }} /> : null}
@@ -1292,6 +1318,9 @@ export function CreateOrderForm({
                   form.setValue("sheet1.commissionPartyType", undefined);
                   form.setValue("sheet1.commissionPartyCode", "");
                   form.setValue("sheet1.commissionBooksellerExecutiveId", undefined);
+                  form.setValue("sheet1.commissionOrganisationIncumbentId", undefined);
+                  form.setValue("sheet1.commissionChristianIncumbentId", undefined);
+                  form.setValue("sheet1.commissionOrganisationCode", undefined);
                   form.setValue("sheet1.commissionPartyName", undefined);
                   form.setValue("sheet1.commissionPbsCode", undefined);
                   form.setValue("sheet1.commissionPercentage", undefined);
@@ -1304,19 +1333,23 @@ export function CreateOrderForm({
             </label>
             {commissionEnabled ? <div className="grid gap-4 md:grid-cols-2">
               <Field label="Commission" error={errors.sheet1?.commissionPartyCode?.message ?? errors.sheet1?.commissionPartyType?.message}>
-                <div className="relative">
+                <div className="relative" onBlur={event => {
+                  if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setIsCommissionDropdownOpen(false);
+                }}>
                   <input className={inputClass} value={commissionPartyCode} placeholder="Enter a name or code, or search existing parties"
                     onFocus={() => setIsCommissionDropdownOpen(true)}
-                    onBlur={() => window.setTimeout(() => setIsCommissionDropdownOpen(false), 150)}
                     onChange={event => {
                       form.setValue("sheet1.commissionPartyType", "individual", { shouldDirty: true });
                       form.setValue("sheet1.commissionBooksellerExecutiveId", undefined);
+                      form.setValue("sheet1.commissionOrganisationIncumbentId", undefined);
+                      form.setValue("sheet1.commissionChristianIncumbentId", undefined);
+                      form.setValue("sheet1.commissionOrganisationCode", undefined);
                       form.setValue("sheet1.commissionPartyName", undefined);
                       form.setValue("sheet1.commissionPbsCode", undefined);
                       form.setValue("sheet1.commissionPartyCode", event.target.value, { shouldDirty: true, shouldValidate: true });
                       setIsCommissionDropdownOpen(true);
                     }} />
-                  {commissionPartyType === "bookseller_executive" && commissionName ? <p className="mt-1 text-sm text-muted">{commissionName} · {commissionPbsCode}</p>
+                  {commissionName && ["bookseller_executive", "organisation_incumbent", "christian_incumbent"].includes(commissionPartyType ?? "") ? <p className="mt-1 text-sm text-muted">{commissionName} · {commissionPbsCode || commissionOrganisationCode}</p>
                     : selectedCommissionOption ? <p className="mt-1 text-sm text-muted">{selectedCommissionOption.name}</p> : null}
                   <p className="mt-1 text-xs text-muted">Select an existing party or enter any other commissioned party’s name or code.</p>
                   {isCommissionDropdownOpen ? <div className="absolute z-20 mt-1 max-h-64 w-full overflow-y-auto rounded-md border border-line bg-surface-raised shadow-lg dark:shadow-none">
@@ -1324,15 +1357,29 @@ export function CreateOrderForm({
                       key={`${option.type}:${option.booksellerExecutiveId ?? option.code}`} type="button" className="block w-full px-3 py-2 text-left text-sm hover:bg-canvas focus:bg-canvas"
                       onClick={() => {
                         form.setValue("sheet1.commissionPartyType", option.type, { shouldDirty: true });
+                        form.setValue("sheet1.commissionOrganisationIncumbentId", undefined, { shouldDirty: true });
+                        form.setValue("sheet1.commissionChristianIncumbentId", undefined, { shouldDirty: true });
+                        form.setValue("sheet1.commissionOrganisationCode", undefined, { shouldDirty: true });
                         form.setValue("sheet1.commissionBooksellerExecutiveId", option.booksellerExecutiveId, { shouldDirty: true });
                         form.setValue("sheet1.commissionPartyName", option.type === "bookseller_executive" ? option.name : undefined, { shouldDirty: true });
                         form.setValue("sheet1.commissionPbsCode", option.pbsCode, { shouldDirty: true });
                         form.setValue("sheet1.commissionPartyCode", option.code, { shouldDirty: true, shouldValidate: true });
                         setIsCommissionDropdownOpen(false);
                       }}>
-                      <span className="font-semibold">{option.code}</span> <span className="text-muted">{option.name} {option.pbsCode ? `· ${option.pbsCode}` : ""} ({option.type === "bookseller_executive" ? "Bookseller executive" : option.type === "vendor" ? "Bookseller" : option.type})</span>
+                      <span className="font-semibold">{option.code}</span> <span className="text-muted">{option.name} {option.pbsCode ? `· ${option.pbsCode}` : ""} ({option.type === "bookseller_executive" ? "Bookseller incumbent" : option.type === "vendor" ? "Bookseller" : option.type})</span>
                       {option.contact ? <span className="block text-xs text-muted">{option.contact}</span> : null}
                     </button>) : <p className="px-3 py-2 text-sm text-muted">No matching parties. You can save the text entered above.</p>}
+                    <CommissionIncumbentSearch query={commissionPartyCode} onSelect={option => {
+                      form.setValue("sheet1.commissionPartyType", option.type, { shouldDirty: true });
+                      form.setValue("sheet1.commissionPartyCode", option.code, { shouldDirty: true });
+                      form.setValue("sheet1.commissionBooksellerExecutiveId", undefined, { shouldDirty: true });
+                      form.setValue("sheet1.commissionOrganisationIncumbentId", option.type === "organisation_incumbent" ? option.recordId : undefined, { shouldDirty: true });
+                      form.setValue("sheet1.commissionChristianIncumbentId", option.type === "christian_incumbent" ? option.recordId : undefined, { shouldDirty: true });
+                      form.setValue("sheet1.commissionPartyName", option.name, { shouldDirty: true });
+                      form.setValue("sheet1.commissionPbsCode", undefined, { shouldDirty: true });
+                      form.setValue("sheet1.commissionOrganisationCode", option.organisationCode, { shouldDirty: true, shouldValidate: true });
+                      setIsCommissionDropdownOpen(false);
+                    }} />
                   </div> : null}
                 </div>
               </Field>

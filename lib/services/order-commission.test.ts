@@ -3,7 +3,8 @@ import { test } from "node:test";
 import type { Prisma } from "@prisma/client";
 import { createOrderSchema } from "../validation/orders";
 import { resolveCommissionData } from "./order-commission";
-const emptyBookseller = { commissionBooksellerExecutiveId: null, commissionPartyName: null, commissionPbsCode: null };
+const emptyBookseller = { commissionBooksellerExecutiveId: null, commissionPartyName: null, commissionPbsCode: null,
+  commissionOrganisationIncumbentId: null, commissionChristianIncumbentId: null, commissionOrganisationCode: null };
 
 function input(type: "school" | "vendor" | "group" | "individual" | "executive" = "vendor", code = "BS001") {
   return createOrderSchema.parse({ sheet1: {
@@ -77,7 +78,7 @@ test("bookseller commission validates record identity and takes its snapshot fro
     assert.deepEqual(where, { booksellerExecutiveId: 9 });
     return { incumbentCode: "BI000009", name: "Deepak", pbsCode: "PBS00008" };
   } } } as unknown as Prisma.TransactionClient;
-  const expected = { commissionPartyType: "bookseller_executive", commissionPartyCode: "BI000009", commissionPercentage: 7.5,
+  const expected = { ...emptyBookseller, commissionPartyType: "bookseller_executive", commissionPartyCode: "BI000009", commissionPercentage: 7.5,
     commissionBooksellerExecutiveId: 9, commissionPartyName: "Deepak", commissionPbsCode: "PBS00008" };
   assert.deepEqual(await resolveCommissionData(tx, selection), expected);
   const missing = { booksellerExecutive: { findUnique: async () => null } } as unknown as Prisma.TransactionClient;

@@ -125,6 +125,40 @@ npm run christian-groups:publish
 
 Configure `CHRISTIAN_GROUPS_SHEET_ID`, `CHRISTIAN_GROUPS_SHEET_RANGE`, and `GOOGLE_SHEETS_SERVICE_ACCOUNT_FILE` for a Google service account that has Viewer access to that sheet. Set `FIREBASE_ADMIN_SERVICE_ACCOUNT_FILE` as well when the publisher machine does not already have Firebase Application Default Credentials. Christian groups are read from local PostgreSQL and refreshed from Firebase through the **Sync Christian Groups** button.
 
+### Executive eligibility
+
+School and group orders always offer the existing executives table. Bookseller billing additionally offers all bookseller incumbent records. If billing or the selected end-user group is Christian, all Christian incumbent records are available alongside the base executives, and bookseller records are excluded even with bookseller billing. Booksellers remain billing parties and cannot be end users.
+
+These rules apply to individual and bulk executive selection and A2D conversion, with server validation on saving. Source and record identity are retained in school defaults, saved assignments, and reorders. Defaults from an ineligible source are not loaded; changing context clears ineligible selections with a notice. Executive and incumbent master tables are not modified.
+
+### Incumbent commissions
+
+Commission selection supports organisational, bookseller, and Christian incumbents alongside the existing party choices and manual entries. Type at least two characters to search organisational and Christian incumbents by code, name, or organisation code. Results include all imported statuses and retain separate choices for repeated codes. Each source returns up to 25 matches; refine the query to narrow results.
+
+Orders retain the selected record ID, incumbent code, and a trusted name/organisation snapshot. Unchanged saved selections and reorders retain their historical snapshots even if the directory changes. New selections must match an existing record and code. Bookseller selections retain their existing identity and PBS snapshot behavior. Executive tables, school executive assignments, and defaults are unchanged.
+
+### Organisational incumbent import
+
+The `Organisation Incumbent` tab (sheet ID `774531725` in spreadsheet `1IVrJWu0wPmvTp-BjCGuWivnm8R3N2VRYEUzouTAgoGs`) imports directly into local PostgreSQL's `organisation_incumbents` table. Save a complete connector snapshot containing `spreadsheetId`, `sheetId`, `sheetName`, `range` (`A1:Z...`), `fetchedAt`, and `values` including the header. Read in bounded batches and preserve absolute row positions, including empty rows between batches. Apply Prisma migrations and regenerate the client, then run:
+
+```bash
+npm run organisation-incumbents:import -- --file tmp/organisation-incumbents-source.json
+npm run organisation-incumbents:import -- --file tmp/organisation-incumbents-source.json --apply
+```
+
+The first command previews. The second backs up the destination and source under `tmp/organisation-incumbent-import-...`, imports transactionally, and verifies all 24 fields and raw source values. Blank cells become null; placeholders, dates, years, identification details, bank accounts, contacts, and statuses retain their source text. Use formatted cell values when capturing the snapshot to preserve displayed leading zeros. Each source spreadsheet/tab/row has its own identity, preserving repeated incumbent codes and historical records. Unmatched organisation codes and unusual statuses are reported and retained. Repeat imports preserve IDs and leave unchanged records' timestamps intact; missing previously imported rows stop the import rather than deleting records. Executives remain in their existing table, and this command does not change commission selection or publish data to Firebase.
+
+### Christian incumbent import
+
+The `Christian-Incumbent` tab is imported directly into local PostgreSQL's `christian_incumbents` table. Save a connector snapshot with `spreadsheetId`, `sheetId`, `sheetName`, `range` (a bounded `A1:Z...` range), and `values` including the header. Apply Prisma migrations and regenerate the client, then preview and import:
+
+```bash
+npx tsx scripts/import-christian-incumbents.ts --file tmp/christian-incumbent-source.json
+npx tsx scripts/import-christian-incumbents.ts --file tmp/christian-incumbent-source.json --apply
+```
+
+All eight columns are retained. The two identically named Religious Hierarchy columns are stored separately in source order. Blank values become null; placeholders and mixed phone/email cells remain source text, and raw values are retained as JSON. Source spreadsheet/tab/row identifies each record so conflicting incumbent codes do not overwrite people. Imports report duplicate codes, missing groups and contact quality, back up the existing rows and source under `tmp/christian-incumbent-import-...`, and verify every imported field in one transaction. Rerunning the same snapshot preserves IDs and timestamps without duplicate inserts. Rows absent from a later snapshot require review; they are never automatically deleted. This local import does not publish to Firebase or add website controls.
+
 ### PT-code usage history
 
 `npm run pt-usage:import` previews the usage pairs from the shared **Academic Year Implemented Schools** tab. Run `npm run pt-usage:import -- --apply` to import them into local PostgreSQL. It uses the existing Google Sheets read credentials and refuses non-local database hosts. An authenticated connector snapshot can be supplied with `--file path/to/rows.json` (a JSON array of rows including the header).

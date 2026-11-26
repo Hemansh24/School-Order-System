@@ -49,7 +49,10 @@ export const sheet1Schema = z
     )).optional(),
     pendingPayment: z.boolean().default(false),
     commissionEnabled: z.boolean().optional(),
-    commissionPartyType: z.enum(["school", "vendor", "group", "individual", "executive", "bookseller_executive"]).optional(),
+    commissionPartyType: z.enum(["school", "vendor", "group", "individual", "executive", "bookseller_executive", "organisation_incumbent", "christian_incumbent"]).optional(),
+    commissionOrganisationIncumbentId: z.number().int().positive().optional(),
+    commissionChristianIncumbentId: z.number().int().positive().optional(),
+    commissionOrganisationCode: z.string().optional(),
     commissionBooksellerExecutiveId: z.number().int().positive().optional(),
     commissionPartyName: z.string().optional(),
     commissionPbsCode: z.string().optional(),
@@ -82,13 +85,18 @@ export const sheet1Schema = z
     if (data.commissionPartyType === "bookseller_executive" && !data.commissionBooksellerExecutiveId) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["commissionPartyCode"], message: "Select a bookseller executive from the existing records" });
     }
+    if ((data.commissionPartyType === "organisation_incumbent" && !data.commissionOrganisationIncumbentId) ||
+        (data.commissionPartyType === "christian_incumbent" && !data.commissionChristianIncumbentId)) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["commissionPartyCode"], message: "Select an incumbent from the existing records" });
+    }
     if (data.commissionPercentage === undefined) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["commissionPercentage"], message: "Percentage is required" });
     }
   })
   .transform(data => data.commissionEnabled ? data : {
     ...data, commissionPartyType: undefined, commissionPartyCode: undefined, commissionPercentage: undefined,
-    commissionBooksellerExecutiveId: undefined, commissionPartyName: undefined, commissionPbsCode: undefined
+    commissionBooksellerExecutiveId: undefined, commissionPartyName: undefined, commissionPbsCode: undefined,
+    commissionOrganisationIncumbentId: undefined, commissionChristianIncumbentId: undefined, commissionOrganisationCode: undefined
   });
 
 export const sheet2ARowSchema = z.object({
@@ -128,6 +136,9 @@ export const createOrderSchema = z
     schoolExecutives: z.array(z.object({
       schoolCode: z.string().trim().min(1),
       incumbentCode: z.string().trim().min(1).transform(value => value.toUpperCase()).nullable().optional(),
+      executiveSource: z.enum(["executive", "bookseller", "christian"]).optional(),
+      booksellerExecutiveId: z.number().int().positive().nullable().optional(),
+      christianIncumbentId: z.number().int().positive().nullable().optional(),
       name: z.string().trim().max(200),
       updateDefault: z.boolean().optional()
     })).optional(),
@@ -148,6 +159,8 @@ export const createOrderSchema = z
     if (new Set(assignments.map(row => row.schoolCode)).size !== assignments.length) issue(["schoolExecutives"], "Duplicate executive assignments are not allowed");
     if (assignments.some(row => orderType !== "descriptive" || !endSchools.has(row.schoolCode))) issue(["schoolExecutives"], "Executive assignments must belong to selected end schools");
     if (assignments.some(row => row.incumbentCode && !row.name)) issue(["schoolExecutives"], "An executive selection must include its name");
+    if (assignments.some(row => row.incumbentCode && ((row.executiveSource === "bookseller" && !row.booksellerExecutiveId) ||
+        (row.executiveSource === "christian" && !row.christianIncumbentId)))) issue(["schoolExecutives"], "Select an executive record from the eligible source");
     for (const party of ["billing", "shipping"] as const) {
       if (data.sheet1[`${party}ToType`] !== "individual" && !data.sheet1[`${party}ToCode`]) {
         issue(["sheet1", `${party}ToCode`], "Select a reference or choose Individual / manual entry");

@@ -1,9 +1,10 @@
 "use client";
 
 import { useId, useState } from "react";
+import { executiveIdentity, type ExecutiveIdentity } from "@/lib/executive-eligibility";
 
-export type ExecutiveValue = { incumbentCode?: string | null; name: string };
-export type ExecutiveOption = { incumbentCode: string; name: string };
+export type ExecutiveValue = ExecutiveIdentity & { name: string };
+export type ExecutiveOption = ExecutiveIdentity & { incumbentCode: string; name: string; context?: string };
 
 export function ExecutivePicker({ value, options, onChange }: {
   value: ExecutiveValue; options: ExecutiveOption[]; onChange: (value: ExecutiveValue) => void;
@@ -31,8 +32,9 @@ export function ExecutivePicker({ value, options, onChange }: {
       <button type="button" className="focus-ring rounded border border-line px-2 text-sm" onClick={() => { onChange({ name: "", incumbentCode: null }); setOpen(false); }}>Clear</button>
     </div>
     {open ? <div id={`${id}-options`} className="absolute z-20 mt-1 max-h-60 w-full overflow-auto rounded-md border border-line bg-surface-raised p-1 shadow-lg dark:shadow-none">
-      {matches.map(option => <button key={option.incumbentCode} type="button" className="focus-ring block w-full rounded px-3 py-2 text-left text-sm hover:bg-brand-soft"
-        onClick={() => { onChange(option); setOpen(false); }}>{option.name} — {option.incumbentCode}</button>)}
+      {matches.slice(0, 50).map(option => <button key={executiveIdentity(option)} type="button" className="focus-ring block w-full rounded px-3 py-2 text-left text-sm hover:bg-brand-soft"
+        onClick={() => { onChange(option); setOpen(false); }}>{option.name} — {option.incumbentCode}{option.context ? <span className="block text-xs text-muted">{option.context}</span> : null}</button>)}
+      {matches.length > 50 ? <p className="p-3 text-xs text-muted">Showing 50 matches. Refine your search.</p> : null}
       {!value.incumbentCode && value.name.trim() ? <button type="button" className="focus-ring block w-full border-t border-line px-3 py-2 text-left text-sm font-semibold"
         onClick={() => { onChange({ name: value.name.trim(), incumbentCode: null }); setOpen(false); }}>Use custom name: {value.name.trim()}</button> : null}
       {!matches.length && !value.name.trim() ? <p className="p-3 text-sm text-muted">No imported executives. You can enter a custom name.</p> : null}

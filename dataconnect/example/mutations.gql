@@ -238,12 +238,18 @@ mutation UpsertSharedOrderSchoolExecutive(
   $schoolCode: String!
   $incumbentCode: String
   $name: String!
+  $executiveSource: String
+  $booksellerExecutiveId: Int
+  $christianIncumbentId: Int
 ) @auth(level: NO_ACCESS) {
   sharedOrderSchoolExecutive_upsert(data: {
     orderSheet1Id: $orderSheet1Id
     schoolCode: $schoolCode
     incumbentCode: $incumbentCode
     name: $name
+    executiveSource: $executiveSource
+    booksellerExecutiveId: $booksellerExecutiveId
+    christianIncumbentId: $christianIncumbentId
     syncedAt_expr: "request.time"
   })
 }
@@ -307,6 +313,50 @@ mutation UpsertSharedSchoolWiseDiscount(
     discount: $discount
     groupCode: $groupCode
     groupName: $groupName
+    importedAt: $importedAt
+  })
+}
+
+mutation DeleteSharedBooksellerExecutive(
+  $sourceSpreadsheetId: String!
+  $sourceSheetId: Int!
+  $sourceSheetRow: Int!
+) @auth(level: NO_ACCESS) {
+  sharedBooksellerExecutive_delete(key: {
+    sourceSpreadsheetId: $sourceSpreadsheetId
+    sourceSheetId: $sourceSheetId
+    sourceSheetRow: $sourceSheetRow
+  })
+}
+
+mutation UpsertSharedChristianIncumbent(
+  $organisationCode: String!
+  $incumbentCode: String!
+  $name: String!
+  $religiousHierarchy1: String
+  $religiousHierarchy2: String
+  $contact1: String
+  $contact2: String
+  $email: String
+  $sourceSpreadsheetId: String!
+  $sourceSheetId: Int!
+  $sourceSheetRow: Int!
+  $sourceValues: Any!
+  $importedAt: Timestamp!
+) @auth(level: NO_ACCESS) {
+  sharedChristianIncumbent_upsert(data: {
+    organisationCode: $organisationCode
+    incumbentCode: $incumbentCode
+    name: $name
+    religiousHierarchy1: $religiousHierarchy1
+    religiousHierarchy2: $religiousHierarchy2
+    contact1: $contact1
+    contact2: $contact2
+    email: $email
+    sourceSpreadsheetId: $sourceSpreadsheetId
+    sourceSheetId: $sourceSheetId
+    sourceSheetRow: $sourceSheetRow
+    sourceValues: $sourceValues
     importedAt: $importedAt
   })
 }

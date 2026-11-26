@@ -18,6 +18,16 @@ export interface Bookseller_Key {
   __typename?: 'Bookseller_Key';
 }
 
+export interface DeleteSharedBooksellerExecutiveData {
+  sharedBooksellerExecutive_delete?: SharedBooksellerExecutive_Key | null;
+}
+
+export interface DeleteSharedBooksellerExecutiveVariables {
+  sourceSpreadsheetId: string;
+  sourceSheetId: number;
+  sourceSheetRow: number;
+}
+
 export interface GetBooksellerByCodeData {
   booksellers: ({
     id: Int64String;
@@ -213,6 +223,19 @@ export interface ListOrganisationsVariables {
   offset?: number | null;
 }
 
+export interface ListSharedBooksellerExecutiveKeysData {
+  sharedBooksellerExecutives: ({
+    sourceSpreadsheetId: string;
+    sourceSheetId: number;
+    sourceSheetRow: number;
+  } & SharedBooksellerExecutive_Key)[];
+}
+
+export interface ListSharedBooksellerExecutiveKeysVariables {
+  limit?: number | null;
+  offset?: number | null;
+}
+
 export interface ListSharedChristianGroupsData {
   sharedChristianGroups: ({
     groupCode: string;
@@ -243,6 +266,29 @@ export interface ListSharedChristianGroupsVariables {
   offset?: number | null;
 }
 
+export interface ListSharedChristianIncumbentsData {
+  sharedChristianIncumbents: ({
+    organisationCode: string;
+    incumbentCode: string;
+    name: string;
+    religiousHierarchy1?: string | null;
+    religiousHierarchy2?: string | null;
+    contact1?: string | null;
+    contact2?: string | null;
+    email?: string | null;
+    sourceSpreadsheetId: string;
+    sourceSheetId: number;
+    sourceSheetRow: number;
+    sourceValues: unknown;
+    importedAt: TimestampString;
+  } & SharedChristianIncumbent_Key)[];
+}
+
+export interface ListSharedChristianIncumbentsVariables {
+  limit?: number | null;
+  offset?: number | null;
+}
+
 export interface ListSharedExecutivesData {
   sharedExecutives: ({
     incumbentCode: string;
@@ -255,6 +301,23 @@ export interface ListSharedExecutivesData {
 }
 
 export interface ListSharedExecutivesVariables {
+  limit?: number | null;
+  offset?: number | null;
+}
+
+export interface ListSharedOrderSchoolExecutivesData {
+  sharedOrderSchoolExecutives: ({
+    orderSheet1Id: number;
+    schoolCode: string;
+    incumbentCode?: string | null;
+    name: string;
+    executiveSource?: string | null;
+    booksellerExecutiveId?: number | null;
+    christianIncumbentId?: number | null;
+  } & SharedOrderSchoolExecutive_Key)[];
+}
+
+export interface ListSharedOrderSchoolExecutivesVariables {
   limit?: number | null;
   offset?: number | null;
 }
@@ -479,6 +542,13 @@ export interface SharedChristianGroup_Key {
   __typename?: 'SharedChristianGroup_Key';
 }
 
+export interface SharedChristianIncumbent_Key {
+  sourceSpreadsheetId: string;
+  sourceSheetId: number;
+  sourceSheetRow: number;
+  __typename?: 'SharedChristianIncumbent_Key';
+}
+
 export interface SharedExecutive_Key {
   incumbentCode: string;
   __typename?: 'SharedExecutive_Key';
@@ -606,6 +676,26 @@ export interface UpsertSharedBooksellerExecutiveVariables {
   sourceValues: unknown;
 }
 
+export interface UpsertSharedChristianIncumbentData {
+  sharedChristianIncumbent_upsert: SharedChristianIncumbent_Key;
+}
+
+export interface UpsertSharedChristianIncumbentVariables {
+  organisationCode: string;
+  incumbentCode: string;
+  name: string;
+  religiousHierarchy1?: string | null;
+  religiousHierarchy2?: string | null;
+  contact1?: string | null;
+  contact2?: string | null;
+  email?: string | null;
+  sourceSpreadsheetId: string;
+  sourceSheetId: number;
+  sourceSheetRow: number;
+  sourceValues: unknown;
+  importedAt: TimestampString;
+}
+
 export interface UpsertSharedExecutiveData {
   sharedExecutive_upsert: SharedExecutive_Key;
 }
@@ -627,6 +717,9 @@ export interface UpsertSharedOrderSchoolExecutiveVariables {
   schoolCode: string;
   incumbentCode?: string | null;
   name: string;
+  executiveSource?: string | null;
+  booksellerExecutiveId?: number | null;
+  christianIncumbentId?: number | null;
 }
 
 export interface UpsertSharedPtCodeUsageHistoryData {
@@ -798,6 +891,16 @@ export function upsertSharedSchoolWiseDiscount(dc: DataConnect, vars: UpsertShar
 /** Generated Node Admin SDK operation action function for the 'UpsertSharedSchoolWiseDiscount' Mutation. Allow users to pass in custom DataConnect instances. */
 export function upsertSharedSchoolWiseDiscount(vars: UpsertSharedSchoolWiseDiscountVariables, options?: OperationOptions): Promise<ExecuteOperationResponse<UpsertSharedSchoolWiseDiscountData>>;
 
+/** Generated Node Admin SDK operation action function for the 'DeleteSharedBooksellerExecutive' Mutation. Allow users to execute without passing in DataConnect. */
+export function deleteSharedBooksellerExecutive(dc: DataConnect, vars: DeleteSharedBooksellerExecutiveVariables, options?: OperationOptions): Promise<ExecuteOperationResponse<DeleteSharedBooksellerExecutiveData>>;
+/** Generated Node Admin SDK operation action function for the 'DeleteSharedBooksellerExecutive' Mutation. Allow users to pass in custom DataConnect instances. */
+export function deleteSharedBooksellerExecutive(vars: DeleteSharedBooksellerExecutiveVariables, options?: OperationOptions): Promise<ExecuteOperationResponse<DeleteSharedBooksellerExecutiveData>>;
+
+/** Generated Node Admin SDK operation action function for the 'UpsertSharedChristianIncumbent' Mutation. Allow users to execute without passing in DataConnect. */
+export function upsertSharedChristianIncumbent(dc: DataConnect, vars: UpsertSharedChristianIncumbentVariables, options?: OperationOptions): Promise<ExecuteOperationResponse<UpsertSharedChristianIncumbentData>>;
+/** Generated Node Admin SDK operation action function for the 'UpsertSharedChristianIncumbent' Mutation. Allow users to pass in custom DataConnect instances. */
+export function upsertSharedChristianIncumbent(vars: UpsertSharedChristianIncumbentVariables, options?: OperationOptions): Promise<ExecuteOperationResponse<UpsertSharedChristianIncumbentData>>;
+
 /** Generated Node Admin SDK operation action function for the 'ListOrganisations' Query. Allow users to execute without passing in DataConnect. */
 export function listOrganisations(dc: DataConnect, vars?: ListOrganisationsVariables, options?: OperationOptions): Promise<ExecuteOperationResponse<ListOrganisationsData>>;
 /** Generated Node Admin SDK operation action function for the 'ListOrganisations' Query. Allow users to pass in custom DataConnect instances. */
@@ -892,4 +995,19 @@ export function listSharedSchoolExecutiveDefaults(vars?: ListSharedSchoolExecuti
 export function listSharedSchoolWiseDiscounts(dc: DataConnect, vars?: ListSharedSchoolWiseDiscountsVariables, options?: OperationOptions): Promise<ExecuteOperationResponse<ListSharedSchoolWiseDiscountsData>>;
 /** Generated Node Admin SDK operation action function for the 'ListSharedSchoolWiseDiscounts' Query. Allow users to pass in custom DataConnect instances. */
 export function listSharedSchoolWiseDiscounts(vars?: ListSharedSchoolWiseDiscountsVariables, options?: OperationOptions): Promise<ExecuteOperationResponse<ListSharedSchoolWiseDiscountsData>>;
+
+/** Generated Node Admin SDK operation action function for the 'ListSharedBooksellerExecutiveKeys' Query. Allow users to execute without passing in DataConnect. */
+export function listSharedBooksellerExecutiveKeys(dc: DataConnect, vars?: ListSharedBooksellerExecutiveKeysVariables, options?: OperationOptions): Promise<ExecuteOperationResponse<ListSharedBooksellerExecutiveKeysData>>;
+/** Generated Node Admin SDK operation action function for the 'ListSharedBooksellerExecutiveKeys' Query. Allow users to pass in custom DataConnect instances. */
+export function listSharedBooksellerExecutiveKeys(vars?: ListSharedBooksellerExecutiveKeysVariables, options?: OperationOptions): Promise<ExecuteOperationResponse<ListSharedBooksellerExecutiveKeysData>>;
+
+/** Generated Node Admin SDK operation action function for the 'ListSharedChristianIncumbents' Query. Allow users to execute without passing in DataConnect. */
+export function listSharedChristianIncumbents(dc: DataConnect, vars?: ListSharedChristianIncumbentsVariables, options?: OperationOptions): Promise<ExecuteOperationResponse<ListSharedChristianIncumbentsData>>;
+/** Generated Node Admin SDK operation action function for the 'ListSharedChristianIncumbents' Query. Allow users to pass in custom DataConnect instances. */
+export function listSharedChristianIncumbents(vars?: ListSharedChristianIncumbentsVariables, options?: OperationOptions): Promise<ExecuteOperationResponse<ListSharedChristianIncumbentsData>>;
+
+/** Generated Node Admin SDK operation action function for the 'ListSharedOrderSchoolExecutives' Query. Allow users to execute without passing in DataConnect. */
+export function listSharedOrderSchoolExecutives(dc: DataConnect, vars?: ListSharedOrderSchoolExecutivesVariables, options?: OperationOptions): Promise<ExecuteOperationResponse<ListSharedOrderSchoolExecutivesData>>;
+/** Generated Node Admin SDK operation action function for the 'ListSharedOrderSchoolExecutives' Query. Allow users to pass in custom DataConnect instances. */
+export function listSharedOrderSchoolExecutives(vars?: ListSharedOrderSchoolExecutivesVariables, options?: OperationOptions): Promise<ExecuteOperationResponse<ListSharedOrderSchoolExecutivesData>>;
 

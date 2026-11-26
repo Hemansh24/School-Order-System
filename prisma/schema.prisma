@@ -14,7 +14,15 @@ enum BillingToType {
   individual
 }
 
+enum ExecutiveSource {
+  executive
+  bookseller
+  christian
+}
+
 enum CommissionPartyType {
+  organisation_incumbent
+  christian_incumbent
   bookseller_executive
   school
   vendor
@@ -342,6 +350,9 @@ model OrderSheet1 {
   commissionPartyType  CommissionPartyType? @map("commission_party_type")
   commissionPartyCode  String?       @map("commission_party_code")
   commissionBooksellerExecutiveId Int? @map("commission_bookseller_executive_id")
+  commissionOrganisationIncumbentId Int? @map("commission_organisation_incumbent_id")
+  commissionChristianIncumbentId Int? @map("commission_christian_incumbent_id")
+  commissionOrganisationCode String? @map("commission_organisation_code")
   commissionPartyName String? @map("commission_party_name")
   commissionPbsCode String? @map("commission_pbs_code")
   commissionPercentage Decimal?     @map("commission_percentage")
@@ -405,6 +416,68 @@ model BooksellerExecutive {
   @@map("bookseller_executives")
 }
 
+// Source-row identity preserves conflicting incumbent codes and both hierarchy columns.
+model ChristianIncumbent {
+  christianIncumbentId Int @id @default(autoincrement()) @map("christian_incumbent_id")
+  organisationCode String @map("organisation_code")
+  incumbentCode String @map("incumbent_code")
+  name String
+  religiousHierarchy1 String? @map("religious_hierarchy_1")
+  religiousHierarchy2 String? @map("religious_hierarchy_2")
+  contact1 String? @map("contact_1")
+  contact2 String? @map("contact_2")
+  email String?
+  sourceSpreadsheetId String @map("source_spreadsheet_id")
+  sourceSheetId Int @map("source_sheet_id")
+  sourceSheetRow Int @map("source_sheet_row")
+  sourceValues Json @map("source_values")
+  importedAt DateTime @default(now()) @map("imported_at") @db.Timestamptz(6)
+
+  @@unique([sourceSpreadsheetId, sourceSheetId, sourceSheetRow], map: "christian_incumbents_source_key")
+  @@index([organisationCode])
+  @@index([incumbentCode])
+  @@map("christian_incumbents")
+}
+
+// Source-row identity retains historical entries and repeated incumbent codes.
+model OrganisationIncumbent {
+  organisationIncumbentId Int @id @default(autoincrement()) @map("organisation_incumbent_id")
+  organisationCode String @map("organisation_code")
+  organisationName String? @map("organisation_name")
+  entryInformation String? @map("entry_information")
+  year String?
+  incumbentCode String @map("incumbent_code")
+  status String?
+  name String
+  designation String?
+  contact1 String? @map("contact_1")
+  contact2 String? @map("contact_2")
+  email String?
+  address String?
+  districtArea String? @map("district_area")
+  state String?
+  pin String?
+  panNumber String? @map("pan_number")
+  gstNumber String? @map("gst_number")
+  governmentIdentification String? @map("government_identification")
+  honorariumOrCommission String? @map("honorarium_or_commission")
+  honorariumAndTravel String? @map("honorarium_and_travel")
+  travelOnly String? @map("travel_only")
+  bankAccount String? @map("bank_account")
+  ifscCode String? @map("ifsc_code")
+  bankDetails String? @map("bank_details")
+  sourceSpreadsheetId String @map("source_spreadsheet_id")
+  sourceSheetId Int @map("source_sheet_id")
+  sourceSheetRow Int @map("source_sheet_row")
+  sourceValues Json @map("source_values")
+  importedAt DateTime @default(now()) @map("imported_at") @db.Timestamptz(6)
+
+  @@unique([sourceSpreadsheetId, sourceSheetId, sourceSheetRow], map: "organisation_incumbents_source_key")
+  @@index([organisationCode])
+  @@index([incumbentCode])
+  @@map("organisation_incumbents")
+}
+
 model Executive {
   incumbentCode String @id @map("incumbent_code")
   name String
@@ -418,6 +491,9 @@ model Executive {
 
 // PR identity survives replacement of schools and assignment/reversal of PT codes.
 model SchoolExecutiveDefault {
+  executiveSource ExecutiveSource @default(executive) @map("executive_source")
+  booksellerExecutiveId Int? @map("bookseller_executive_id")
+  christianIncumbentId Int? @map("christian_incumbent_id")
   prCode String @id @map("pr_code")
   incumbentCode String? @map("incumbent_code")
   name String
@@ -427,6 +503,9 @@ model SchoolExecutiveDefault {
 }
 
 model OrderSchoolExecutive {
+  executiveSource ExecutiveSource @default(executive) @map("executive_source")
+  booksellerExecutiveId Int? @map("bookseller_executive_id")
+  christianIncumbentId Int? @map("christian_incumbent_id")
   orderSheet1Id Int @map("order_sheet_1_id")
   schoolCode String @map("school_code")
   incumbentCode String? @map("incumbent_code")

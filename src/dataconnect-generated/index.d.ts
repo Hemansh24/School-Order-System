@@ -21,6 +21,16 @@ export interface Bookseller_Key {
   __typename?: 'Bookseller_Key';
 }
 
+export interface DeleteSharedBooksellerExecutiveData {
+  sharedBooksellerExecutive_delete?: SharedBooksellerExecutive_Key | null;
+}
+
+export interface DeleteSharedBooksellerExecutiveVariables {
+  sourceSpreadsheetId: string;
+  sourceSheetId: number;
+  sourceSheetRow: number;
+}
+
 export interface GetBooksellerByCodeData {
   booksellers: ({
     id: Int64String;
@@ -216,6 +226,19 @@ export interface ListOrganisationsVariables {
   offset?: number | null;
 }
 
+export interface ListSharedBooksellerExecutiveKeysData {
+  sharedBooksellerExecutives: ({
+    sourceSpreadsheetId: string;
+    sourceSheetId: number;
+    sourceSheetRow: number;
+  } & SharedBooksellerExecutive_Key)[];
+}
+
+export interface ListSharedBooksellerExecutiveKeysVariables {
+  limit?: number | null;
+  offset?: number | null;
+}
+
 export interface ListSharedChristianGroupsData {
   sharedChristianGroups: ({
     groupCode: string;
@@ -246,6 +269,29 @@ export interface ListSharedChristianGroupsVariables {
   offset?: number | null;
 }
 
+export interface ListSharedChristianIncumbentsData {
+  sharedChristianIncumbents: ({
+    organisationCode: string;
+    incumbentCode: string;
+    name: string;
+    religiousHierarchy1?: string | null;
+    religiousHierarchy2?: string | null;
+    contact1?: string | null;
+    contact2?: string | null;
+    email?: string | null;
+    sourceSpreadsheetId: string;
+    sourceSheetId: number;
+    sourceSheetRow: number;
+    sourceValues: unknown;
+    importedAt: TimestampString;
+  } & SharedChristianIncumbent_Key)[];
+}
+
+export interface ListSharedChristianIncumbentsVariables {
+  limit?: number | null;
+  offset?: number | null;
+}
+
 export interface ListSharedExecutivesData {
   sharedExecutives: ({
     incumbentCode: string;
@@ -258,6 +304,23 @@ export interface ListSharedExecutivesData {
 }
 
 export interface ListSharedExecutivesVariables {
+  limit?: number | null;
+  offset?: number | null;
+}
+
+export interface ListSharedOrderSchoolExecutivesData {
+  sharedOrderSchoolExecutives: ({
+    orderSheet1Id: number;
+    schoolCode: string;
+    incumbentCode?: string | null;
+    name: string;
+    executiveSource?: string | null;
+    booksellerExecutiveId?: number | null;
+    christianIncumbentId?: number | null;
+  } & SharedOrderSchoolExecutive_Key)[];
+}
+
+export interface ListSharedOrderSchoolExecutivesVariables {
   limit?: number | null;
   offset?: number | null;
 }
@@ -482,6 +545,13 @@ export interface SharedChristianGroup_Key {
   __typename?: 'SharedChristianGroup_Key';
 }
 
+export interface SharedChristianIncumbent_Key {
+  sourceSpreadsheetId: string;
+  sourceSheetId: number;
+  sourceSheetRow: number;
+  __typename?: 'SharedChristianIncumbent_Key';
+}
+
 export interface SharedExecutive_Key {
   incumbentCode: string;
   __typename?: 'SharedExecutive_Key';
@@ -609,6 +679,26 @@ export interface UpsertSharedBooksellerExecutiveVariables {
   sourceValues: unknown;
 }
 
+export interface UpsertSharedChristianIncumbentData {
+  sharedChristianIncumbent_upsert: SharedChristianIncumbent_Key;
+}
+
+export interface UpsertSharedChristianIncumbentVariables {
+  organisationCode: string;
+  incumbentCode: string;
+  name: string;
+  religiousHierarchy1?: string | null;
+  religiousHierarchy2?: string | null;
+  contact1?: string | null;
+  contact2?: string | null;
+  email?: string | null;
+  sourceSpreadsheetId: string;
+  sourceSheetId: number;
+  sourceSheetRow: number;
+  sourceValues: unknown;
+  importedAt: TimestampString;
+}
+
 export interface UpsertSharedExecutiveData {
   sharedExecutive_upsert: SharedExecutive_Key;
 }
@@ -630,6 +720,9 @@ export interface UpsertSharedOrderSchoolExecutiveVariables {
   schoolCode: string;
   incumbentCode?: string | null;
   name: string;
+  executiveSource?: string | null;
+  booksellerExecutiveId?: number | null;
+  christianIncumbentId?: number | null;
 }
 
 export interface UpsertSharedPtCodeUsageHistoryData {
@@ -899,6 +992,30 @@ export const upsertSharedSchoolWiseDiscountRef: UpsertSharedSchoolWiseDiscountRe
 export function upsertSharedSchoolWiseDiscount(vars: UpsertSharedSchoolWiseDiscountVariables): MutationPromise<UpsertSharedSchoolWiseDiscountData, UpsertSharedSchoolWiseDiscountVariables>;
 export function upsertSharedSchoolWiseDiscount(dc: DataConnect, vars: UpsertSharedSchoolWiseDiscountVariables): MutationPromise<UpsertSharedSchoolWiseDiscountData, UpsertSharedSchoolWiseDiscountVariables>;
 
+interface DeleteSharedBooksellerExecutiveRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: DeleteSharedBooksellerExecutiveVariables): MutationRef<DeleteSharedBooksellerExecutiveData, DeleteSharedBooksellerExecutiveVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: DeleteSharedBooksellerExecutiveVariables): MutationRef<DeleteSharedBooksellerExecutiveData, DeleteSharedBooksellerExecutiveVariables>;
+  operationName: string;
+}
+export const deleteSharedBooksellerExecutiveRef: DeleteSharedBooksellerExecutiveRef;
+
+export function deleteSharedBooksellerExecutive(vars: DeleteSharedBooksellerExecutiveVariables): MutationPromise<DeleteSharedBooksellerExecutiveData, DeleteSharedBooksellerExecutiveVariables>;
+export function deleteSharedBooksellerExecutive(dc: DataConnect, vars: DeleteSharedBooksellerExecutiveVariables): MutationPromise<DeleteSharedBooksellerExecutiveData, DeleteSharedBooksellerExecutiveVariables>;
+
+interface UpsertSharedChristianIncumbentRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: UpsertSharedChristianIncumbentVariables): MutationRef<UpsertSharedChristianIncumbentData, UpsertSharedChristianIncumbentVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars: UpsertSharedChristianIncumbentVariables): MutationRef<UpsertSharedChristianIncumbentData, UpsertSharedChristianIncumbentVariables>;
+  operationName: string;
+}
+export const upsertSharedChristianIncumbentRef: UpsertSharedChristianIncumbentRef;
+
+export function upsertSharedChristianIncumbent(vars: UpsertSharedChristianIncumbentVariables): MutationPromise<UpsertSharedChristianIncumbentData, UpsertSharedChristianIncumbentVariables>;
+export function upsertSharedChristianIncumbent(dc: DataConnect, vars: UpsertSharedChristianIncumbentVariables): MutationPromise<UpsertSharedChristianIncumbentData, UpsertSharedChristianIncumbentVariables>;
+
 interface ListOrganisationsRef {
   /* Allow users to create refs without passing in DataConnect */
   (vars?: ListOrganisationsVariables): QueryRef<ListOrganisationsData, ListOrganisationsVariables>;
@@ -1126,4 +1243,40 @@ export const listSharedSchoolWiseDiscountsRef: ListSharedSchoolWiseDiscountsRef;
 
 export function listSharedSchoolWiseDiscounts(vars?: ListSharedSchoolWiseDiscountsVariables, options?: ExecuteQueryOptions): QueryPromise<ListSharedSchoolWiseDiscountsData, ListSharedSchoolWiseDiscountsVariables>;
 export function listSharedSchoolWiseDiscounts(dc: DataConnect, vars?: ListSharedSchoolWiseDiscountsVariables, options?: ExecuteQueryOptions): QueryPromise<ListSharedSchoolWiseDiscountsData, ListSharedSchoolWiseDiscountsVariables>;
+
+interface ListSharedBooksellerExecutiveKeysRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars?: ListSharedBooksellerExecutiveKeysVariables): QueryRef<ListSharedBooksellerExecutiveKeysData, ListSharedBooksellerExecutiveKeysVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars?: ListSharedBooksellerExecutiveKeysVariables): QueryRef<ListSharedBooksellerExecutiveKeysData, ListSharedBooksellerExecutiveKeysVariables>;
+  operationName: string;
+}
+export const listSharedBooksellerExecutiveKeysRef: ListSharedBooksellerExecutiveKeysRef;
+
+export function listSharedBooksellerExecutiveKeys(vars?: ListSharedBooksellerExecutiveKeysVariables, options?: ExecuteQueryOptions): QueryPromise<ListSharedBooksellerExecutiveKeysData, ListSharedBooksellerExecutiveKeysVariables>;
+export function listSharedBooksellerExecutiveKeys(dc: DataConnect, vars?: ListSharedBooksellerExecutiveKeysVariables, options?: ExecuteQueryOptions): QueryPromise<ListSharedBooksellerExecutiveKeysData, ListSharedBooksellerExecutiveKeysVariables>;
+
+interface ListSharedChristianIncumbentsRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars?: ListSharedChristianIncumbentsVariables): QueryRef<ListSharedChristianIncumbentsData, ListSharedChristianIncumbentsVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars?: ListSharedChristianIncumbentsVariables): QueryRef<ListSharedChristianIncumbentsData, ListSharedChristianIncumbentsVariables>;
+  operationName: string;
+}
+export const listSharedChristianIncumbentsRef: ListSharedChristianIncumbentsRef;
+
+export function listSharedChristianIncumbents(vars?: ListSharedChristianIncumbentsVariables, options?: ExecuteQueryOptions): QueryPromise<ListSharedChristianIncumbentsData, ListSharedChristianIncumbentsVariables>;
+export function listSharedChristianIncumbents(dc: DataConnect, vars?: ListSharedChristianIncumbentsVariables, options?: ExecuteQueryOptions): QueryPromise<ListSharedChristianIncumbentsData, ListSharedChristianIncumbentsVariables>;
+
+interface ListSharedOrderSchoolExecutivesRef {
+  /* Allow users to create refs without passing in DataConnect */
+  (vars?: ListSharedOrderSchoolExecutivesVariables): QueryRef<ListSharedOrderSchoolExecutivesData, ListSharedOrderSchoolExecutivesVariables>;
+  /* Allow users to pass in custom DataConnect instances */
+  (dc: DataConnect, vars?: ListSharedOrderSchoolExecutivesVariables): QueryRef<ListSharedOrderSchoolExecutivesData, ListSharedOrderSchoolExecutivesVariables>;
+  operationName: string;
+}
+export const listSharedOrderSchoolExecutivesRef: ListSharedOrderSchoolExecutivesRef;
+
+export function listSharedOrderSchoolExecutives(vars?: ListSharedOrderSchoolExecutivesVariables, options?: ExecuteQueryOptions): QueryPromise<ListSharedOrderSchoolExecutivesData, ListSharedOrderSchoolExecutivesVariables>;
+export function listSharedOrderSchoolExecutives(dc: DataConnect, vars?: ListSharedOrderSchoolExecutivesVariables, options?: ExecuteQueryOptions): QueryPromise<ListSharedOrderSchoolExecutivesData, ListSharedOrderSchoolExecutivesVariables>;
 

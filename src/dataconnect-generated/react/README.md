@@ -36,6 +36,9 @@ You can also follow the instructions from the [Data Connect documentation](https
   - [*ListSharedExecutives*](#listsharedexecutives)
   - [*ListSharedSchoolExecutiveDefaults*](#listsharedschoolexecutivedefaults)
   - [*ListSharedSchoolWiseDiscounts*](#listsharedschoolwisediscounts)
+  - [*ListSharedBooksellerExecutiveKeys*](#listsharedbooksellerexecutivekeys)
+  - [*ListSharedChristianIncumbents*](#listsharedchristianincumbents)
+  - [*ListSharedOrderSchoolExecutives*](#listsharedorderschoolexecutives)
 - [**Mutations**](#mutations)
   - [*SetBooksellerActualDiscount*](#setbookselleractualdiscount)
   - [*UpsertChristianGroup*](#upsertchristiangroup)
@@ -51,6 +54,8 @@ You can also follow the instructions from the [Data Connect documentation](https
   - [*UpsertSharedOrderSchoolExecutive*](#upsertsharedorderschoolexecutive)
   - [*UpsertSharedBooksellerExecutive*](#upsertsharedbooksellerexecutive)
   - [*UpsertSharedSchoolWiseDiscount*](#upsertsharedschoolwisediscount)
+  - [*DeleteSharedBooksellerExecutive*](#deletesharedbooksellerexecutive)
+  - [*UpsertSharedChristianIncumbent*](#upsertsharedchristianincumbent)
 
 # TanStack Query Firebase & TanStack React Query
 This SDK provides [React](https://react.dev/) hooks generated specific to your application, for the operations found in the connector `example`. These hooks are generated using [TanStack Query Firebase](https://react-query-firebase.invertase.dev/) by our partners at Invertase, a library built on top of [TanStack React Query v5](https://tanstack.com/query/v5/docs/framework/react/overview).
@@ -2087,6 +2092,302 @@ export default function ListSharedSchoolWiseDiscountsComponent() {
 }
 ```
 
+## ListSharedBooksellerExecutiveKeys
+You can execute the `ListSharedBooksellerExecutiveKeys` Query using the following Query hook function, which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts):
+
+```javascript
+useListSharedBooksellerExecutiveKeys(dc: DataConnect, vars?: ListSharedBooksellerExecutiveKeysVariables, options?: useDataConnectQueryOptions<ListSharedBooksellerExecutiveKeysData>): UseDataConnectQueryResult<ListSharedBooksellerExecutiveKeysData, ListSharedBooksellerExecutiveKeysVariables>;
+```
+You can also pass in a `DataConnect` instance to the Query hook function.
+```javascript
+useListSharedBooksellerExecutiveKeys(vars?: ListSharedBooksellerExecutiveKeysVariables, options?: useDataConnectQueryOptions<ListSharedBooksellerExecutiveKeysData>): UseDataConnectQueryResult<ListSharedBooksellerExecutiveKeysData, ListSharedBooksellerExecutiveKeysVariables>;
+```
+
+### Variables
+The `ListSharedBooksellerExecutiveKeys` Query has an optional argument of type `ListSharedBooksellerExecutiveKeysVariables`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+
+```javascript
+export interface ListSharedBooksellerExecutiveKeysVariables {
+  limit?: number | null;
+  offset?: number | null;
+}
+```
+### Return Type
+Recall that calling the `ListSharedBooksellerExecutiveKeys` Query hook function returns a `UseQueryResult` object. This object holds the state of your Query, including whether the Query is loading, has completed, or has succeeded/failed, and any data returned by the Query, among other things.
+
+To check the status of a Query, use the `UseQueryResult.status` field. You can also check for pending / success / error status using the `UseQueryResult.isPending`, `UseQueryResult.isSuccess`, and `UseQueryResult.isError` fields.
+
+To access the data returned by a Query, use the `UseQueryResult.data` field. The data for the `ListSharedBooksellerExecutiveKeys` Query is of type `ListSharedBooksellerExecutiveKeysData`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+```javascript
+export interface ListSharedBooksellerExecutiveKeysData {
+  sharedBooksellerExecutives: ({
+    sourceSpreadsheetId: string;
+    sourceSheetId: number;
+    sourceSheetRow: number;
+  } & SharedBooksellerExecutive_Key)[];
+}
+```
+
+To learn more about the `UseQueryResult` object, see the [TanStack React Query documentation](https://tanstack.com/query/v5/docs/framework/react/reference/useQuery).
+
+### Using `ListSharedBooksellerExecutiveKeys`'s Query hook function
+
+```javascript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, ListSharedBooksellerExecutiveKeysVariables } from '@dataconnect/generated';
+import { useListSharedBooksellerExecutiveKeys } from '@dataconnect/generated/react'
+
+export default function ListSharedBooksellerExecutiveKeysComponent() {
+  // The `useListSharedBooksellerExecutiveKeys` Query hook has an optional argument of type `ListSharedBooksellerExecutiveKeysVariables`:
+  const listSharedBooksellerExecutiveKeysVars: ListSharedBooksellerExecutiveKeysVariables = {
+    limit: ..., // optional
+    offset: ..., // optional
+  };
+
+  // You don't have to do anything to "execute" the Query.
+  // Call the Query hook function to get a `UseQueryResult` object which holds the state of your Query.
+  const query = useListSharedBooksellerExecutiveKeys(listSharedBooksellerExecutiveKeysVars);
+  // Variables can be defined inline as well.
+  const query = useListSharedBooksellerExecutiveKeys({ limit: ..., offset: ..., });
+  // Since all variables are optional for this Query, you can omit the `ListSharedBooksellerExecutiveKeysVariables` argument.
+  // (as long as you don't want to provide any `options`!)
+  const query = useListSharedBooksellerExecutiveKeys();
+
+  // You can also pass in a `DataConnect` instance to the Query hook function.
+  const dataConnect = getDataConnect(connectorConfig);
+  const query = useListSharedBooksellerExecutiveKeys(dataConnect, listSharedBooksellerExecutiveKeysVars);
+
+  // You can also pass in a `useDataConnectQueryOptions` object to the Query hook function.
+  const options = { staleTime: 5 * 1000 };
+  const query = useListSharedBooksellerExecutiveKeys(listSharedBooksellerExecutiveKeysVars, options);
+  // If you'd like to provide options without providing any variables, you must
+  // pass `undefined` where you would normally pass the variables.
+  const query = useListSharedBooksellerExecutiveKeys(undefined, options);
+
+  // You can also pass both a `DataConnect` instance and a `useDataConnectQueryOptions` object.
+  const dataConnect = getDataConnect(connectorConfig);
+  const options = { staleTime: 5 * 1000 };
+  const query = useListSharedBooksellerExecutiveKeys(dataConnect, listSharedBooksellerExecutiveKeysVars /** or undefined */, options);
+
+  // Then, you can render your component dynamically based on the status of the Query.
+  if (query.isPending) {
+    return <div>Loading...</div>;
+  }
+
+  if (query.isError) {
+    return <div>Error: {query.error.message}</div>;
+  }
+
+  // If the Query is successful, you can access the data returned using the `UseQueryResult.data` field.
+  if (query.isSuccess) {
+    console.log(query.data.sharedBooksellerExecutives);
+  }
+  return <div>Query execution {query.isSuccess ? 'successful' : 'failed'}!</div>;
+}
+```
+
+## ListSharedChristianIncumbents
+You can execute the `ListSharedChristianIncumbents` Query using the following Query hook function, which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts):
+
+```javascript
+useListSharedChristianIncumbents(dc: DataConnect, vars?: ListSharedChristianIncumbentsVariables, options?: useDataConnectQueryOptions<ListSharedChristianIncumbentsData>): UseDataConnectQueryResult<ListSharedChristianIncumbentsData, ListSharedChristianIncumbentsVariables>;
+```
+You can also pass in a `DataConnect` instance to the Query hook function.
+```javascript
+useListSharedChristianIncumbents(vars?: ListSharedChristianIncumbentsVariables, options?: useDataConnectQueryOptions<ListSharedChristianIncumbentsData>): UseDataConnectQueryResult<ListSharedChristianIncumbentsData, ListSharedChristianIncumbentsVariables>;
+```
+
+### Variables
+The `ListSharedChristianIncumbents` Query has an optional argument of type `ListSharedChristianIncumbentsVariables`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+
+```javascript
+export interface ListSharedChristianIncumbentsVariables {
+  limit?: number | null;
+  offset?: number | null;
+}
+```
+### Return Type
+Recall that calling the `ListSharedChristianIncumbents` Query hook function returns a `UseQueryResult` object. This object holds the state of your Query, including whether the Query is loading, has completed, or has succeeded/failed, and any data returned by the Query, among other things.
+
+To check the status of a Query, use the `UseQueryResult.status` field. You can also check for pending / success / error status using the `UseQueryResult.isPending`, `UseQueryResult.isSuccess`, and `UseQueryResult.isError` fields.
+
+To access the data returned by a Query, use the `UseQueryResult.data` field. The data for the `ListSharedChristianIncumbents` Query is of type `ListSharedChristianIncumbentsData`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+```javascript
+export interface ListSharedChristianIncumbentsData {
+  sharedChristianIncumbents: ({
+    organisationCode: string;
+    incumbentCode: string;
+    name: string;
+    religiousHierarchy1?: string | null;
+    religiousHierarchy2?: string | null;
+    contact1?: string | null;
+    contact2?: string | null;
+    email?: string | null;
+    sourceSpreadsheetId: string;
+    sourceSheetId: number;
+    sourceSheetRow: number;
+    sourceValues: unknown;
+    importedAt: TimestampString;
+  } & SharedChristianIncumbent_Key)[];
+}
+```
+
+To learn more about the `UseQueryResult` object, see the [TanStack React Query documentation](https://tanstack.com/query/v5/docs/framework/react/reference/useQuery).
+
+### Using `ListSharedChristianIncumbents`'s Query hook function
+
+```javascript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, ListSharedChristianIncumbentsVariables } from '@dataconnect/generated';
+import { useListSharedChristianIncumbents } from '@dataconnect/generated/react'
+
+export default function ListSharedChristianIncumbentsComponent() {
+  // The `useListSharedChristianIncumbents` Query hook has an optional argument of type `ListSharedChristianIncumbentsVariables`:
+  const listSharedChristianIncumbentsVars: ListSharedChristianIncumbentsVariables = {
+    limit: ..., // optional
+    offset: ..., // optional
+  };
+
+  // You don't have to do anything to "execute" the Query.
+  // Call the Query hook function to get a `UseQueryResult` object which holds the state of your Query.
+  const query = useListSharedChristianIncumbents(listSharedChristianIncumbentsVars);
+  // Variables can be defined inline as well.
+  const query = useListSharedChristianIncumbents({ limit: ..., offset: ..., });
+  // Since all variables are optional for this Query, you can omit the `ListSharedChristianIncumbentsVariables` argument.
+  // (as long as you don't want to provide any `options`!)
+  const query = useListSharedChristianIncumbents();
+
+  // You can also pass in a `DataConnect` instance to the Query hook function.
+  const dataConnect = getDataConnect(connectorConfig);
+  const query = useListSharedChristianIncumbents(dataConnect, listSharedChristianIncumbentsVars);
+
+  // You can also pass in a `useDataConnectQueryOptions` object to the Query hook function.
+  const options = { staleTime: 5 * 1000 };
+  const query = useListSharedChristianIncumbents(listSharedChristianIncumbentsVars, options);
+  // If you'd like to provide options without providing any variables, you must
+  // pass `undefined` where you would normally pass the variables.
+  const query = useListSharedChristianIncumbents(undefined, options);
+
+  // You can also pass both a `DataConnect` instance and a `useDataConnectQueryOptions` object.
+  const dataConnect = getDataConnect(connectorConfig);
+  const options = { staleTime: 5 * 1000 };
+  const query = useListSharedChristianIncumbents(dataConnect, listSharedChristianIncumbentsVars /** or undefined */, options);
+
+  // Then, you can render your component dynamically based on the status of the Query.
+  if (query.isPending) {
+    return <div>Loading...</div>;
+  }
+
+  if (query.isError) {
+    return <div>Error: {query.error.message}</div>;
+  }
+
+  // If the Query is successful, you can access the data returned using the `UseQueryResult.data` field.
+  if (query.isSuccess) {
+    console.log(query.data.sharedChristianIncumbents);
+  }
+  return <div>Query execution {query.isSuccess ? 'successful' : 'failed'}!</div>;
+}
+```
+
+## ListSharedOrderSchoolExecutives
+You can execute the `ListSharedOrderSchoolExecutives` Query using the following Query hook function, which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts):
+
+```javascript
+useListSharedOrderSchoolExecutives(dc: DataConnect, vars?: ListSharedOrderSchoolExecutivesVariables, options?: useDataConnectQueryOptions<ListSharedOrderSchoolExecutivesData>): UseDataConnectQueryResult<ListSharedOrderSchoolExecutivesData, ListSharedOrderSchoolExecutivesVariables>;
+```
+You can also pass in a `DataConnect` instance to the Query hook function.
+```javascript
+useListSharedOrderSchoolExecutives(vars?: ListSharedOrderSchoolExecutivesVariables, options?: useDataConnectQueryOptions<ListSharedOrderSchoolExecutivesData>): UseDataConnectQueryResult<ListSharedOrderSchoolExecutivesData, ListSharedOrderSchoolExecutivesVariables>;
+```
+
+### Variables
+The `ListSharedOrderSchoolExecutives` Query has an optional argument of type `ListSharedOrderSchoolExecutivesVariables`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+
+```javascript
+export interface ListSharedOrderSchoolExecutivesVariables {
+  limit?: number | null;
+  offset?: number | null;
+}
+```
+### Return Type
+Recall that calling the `ListSharedOrderSchoolExecutives` Query hook function returns a `UseQueryResult` object. This object holds the state of your Query, including whether the Query is loading, has completed, or has succeeded/failed, and any data returned by the Query, among other things.
+
+To check the status of a Query, use the `UseQueryResult.status` field. You can also check for pending / success / error status using the `UseQueryResult.isPending`, `UseQueryResult.isSuccess`, and `UseQueryResult.isError` fields.
+
+To access the data returned by a Query, use the `UseQueryResult.data` field. The data for the `ListSharedOrderSchoolExecutives` Query is of type `ListSharedOrderSchoolExecutivesData`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+```javascript
+export interface ListSharedOrderSchoolExecutivesData {
+  sharedOrderSchoolExecutives: ({
+    orderSheet1Id: number;
+    schoolCode: string;
+    incumbentCode?: string | null;
+    name: string;
+    executiveSource?: string | null;
+    booksellerExecutiveId?: number | null;
+    christianIncumbentId?: number | null;
+  } & SharedOrderSchoolExecutive_Key)[];
+}
+```
+
+To learn more about the `UseQueryResult` object, see the [TanStack React Query documentation](https://tanstack.com/query/v5/docs/framework/react/reference/useQuery).
+
+### Using `ListSharedOrderSchoolExecutives`'s Query hook function
+
+```javascript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, ListSharedOrderSchoolExecutivesVariables } from '@dataconnect/generated';
+import { useListSharedOrderSchoolExecutives } from '@dataconnect/generated/react'
+
+export default function ListSharedOrderSchoolExecutivesComponent() {
+  // The `useListSharedOrderSchoolExecutives` Query hook has an optional argument of type `ListSharedOrderSchoolExecutivesVariables`:
+  const listSharedOrderSchoolExecutivesVars: ListSharedOrderSchoolExecutivesVariables = {
+    limit: ..., // optional
+    offset: ..., // optional
+  };
+
+  // You don't have to do anything to "execute" the Query.
+  // Call the Query hook function to get a `UseQueryResult` object which holds the state of your Query.
+  const query = useListSharedOrderSchoolExecutives(listSharedOrderSchoolExecutivesVars);
+  // Variables can be defined inline as well.
+  const query = useListSharedOrderSchoolExecutives({ limit: ..., offset: ..., });
+  // Since all variables are optional for this Query, you can omit the `ListSharedOrderSchoolExecutivesVariables` argument.
+  // (as long as you don't want to provide any `options`!)
+  const query = useListSharedOrderSchoolExecutives();
+
+  // You can also pass in a `DataConnect` instance to the Query hook function.
+  const dataConnect = getDataConnect(connectorConfig);
+  const query = useListSharedOrderSchoolExecutives(dataConnect, listSharedOrderSchoolExecutivesVars);
+
+  // You can also pass in a `useDataConnectQueryOptions` object to the Query hook function.
+  const options = { staleTime: 5 * 1000 };
+  const query = useListSharedOrderSchoolExecutives(listSharedOrderSchoolExecutivesVars, options);
+  // If you'd like to provide options without providing any variables, you must
+  // pass `undefined` where you would normally pass the variables.
+  const query = useListSharedOrderSchoolExecutives(undefined, options);
+
+  // You can also pass both a `DataConnect` instance and a `useDataConnectQueryOptions` object.
+  const dataConnect = getDataConnect(connectorConfig);
+  const options = { staleTime: 5 * 1000 };
+  const query = useListSharedOrderSchoolExecutives(dataConnect, listSharedOrderSchoolExecutivesVars /** or undefined */, options);
+
+  // Then, you can render your component dynamically based on the status of the Query.
+  if (query.isPending) {
+    return <div>Loading...</div>;
+  }
+
+  if (query.isError) {
+    return <div>Error: {query.error.message}</div>;
+  }
+
+  // If the Query is successful, you can access the data returned using the `UseQueryResult.data` field.
+  if (query.isSuccess) {
+    console.log(query.data.sharedOrderSchoolExecutives);
+  }
+  return <div>Query execution {query.isSuccess ? 'successful' : 'failed'}!</div>;
+}
+```
+
 # Mutations
 
 The React generated SDK provides Mutations hook functions that call and return [`useDataConnectMutation`](https://react-query-firebase.invertase.dev/react/data-connect/mutations) hooks from TanStack Query Firebase.
@@ -3313,6 +3614,9 @@ export interface UpsertSharedOrderSchoolExecutiveVariables {
   schoolCode: string;
   incumbentCode?: string | null;
   name: string;
+  executiveSource?: string | null;
+  booksellerExecutiveId?: number | null;
+  christianIncumbentId?: number | null;
 }
 ```
 ### Return Type
@@ -3366,10 +3670,13 @@ export default function UpsertSharedOrderSchoolExecutiveComponent() {
     schoolCode: ..., 
     incumbentCode: ..., // optional
     name: ..., 
+    executiveSource: ..., // optional
+    booksellerExecutiveId: ..., // optional
+    christianIncumbentId: ..., // optional
   };
   mutation.mutate(upsertSharedOrderSchoolExecutiveVars);
   // Variables can be defined inline as well.
-  mutation.mutate({ orderSheet1Id: ..., schoolCode: ..., incumbentCode: ..., name: ..., });
+  mutation.mutate({ orderSheet1Id: ..., schoolCode: ..., incumbentCode: ..., name: ..., executiveSource: ..., booksellerExecutiveId: ..., christianIncumbentId: ..., });
 
   // You can also pass in a `useDataConnectMutationOptions` object to `UseMutationResult.mutate()`.
   const options = {
@@ -3623,6 +3930,222 @@ export default function UpsertSharedSchoolWiseDiscountComponent() {
   // If the Mutation is successful, you can access the data returned using the `UseMutationResult.data` field.
   if (mutation.isSuccess) {
     console.log(mutation.data.sharedSchoolWiseDiscount_upsert);
+  }
+  return <div>Mutation execution {mutation.isSuccess ? 'successful' : 'failed'}!</div>;
+}
+```
+
+## DeleteSharedBooksellerExecutive
+You can execute the `DeleteSharedBooksellerExecutive` Mutation using the `UseMutationResult` object returned by the following Mutation hook function (which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts)):
+```javascript
+useDeleteSharedBooksellerExecutive(options?: useDataConnectMutationOptions<DeleteSharedBooksellerExecutiveData, FirebaseError, DeleteSharedBooksellerExecutiveVariables>): UseDataConnectMutationResult<DeleteSharedBooksellerExecutiveData, DeleteSharedBooksellerExecutiveVariables>;
+```
+You can also pass in a `DataConnect` instance to the Mutation hook function.
+```javascript
+useDeleteSharedBooksellerExecutive(dc: DataConnect, options?: useDataConnectMutationOptions<DeleteSharedBooksellerExecutiveData, FirebaseError, DeleteSharedBooksellerExecutiveVariables>): UseDataConnectMutationResult<DeleteSharedBooksellerExecutiveData, DeleteSharedBooksellerExecutiveVariables>;
+```
+
+### Variables
+The `DeleteSharedBooksellerExecutive` Mutation requires an argument of type `DeleteSharedBooksellerExecutiveVariables`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+
+```javascript
+export interface DeleteSharedBooksellerExecutiveVariables {
+  sourceSpreadsheetId: string;
+  sourceSheetId: number;
+  sourceSheetRow: number;
+}
+```
+### Return Type
+Recall that calling the `DeleteSharedBooksellerExecutive` Mutation hook function returns a `UseMutationResult` object. This object holds the state of your Mutation, including whether the Mutation is loading, has completed, or has succeeded/failed, among other things.
+
+To check the status of a Mutation, use the `UseMutationResult.status` field. You can also check for pending / success / error status using the `UseMutationResult.isPending`, `UseMutationResult.isSuccess`, and `UseMutationResult.isError` fields.
+
+To execute the Mutation, call `UseMutationResult.mutate()`. This function executes the Mutation, but does not return the data from the Mutation.
+
+To access the data returned by a Mutation, use the `UseMutationResult.data` field. The data for the `DeleteSharedBooksellerExecutive` Mutation is of type `DeleteSharedBooksellerExecutiveData`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+```javascript
+export interface DeleteSharedBooksellerExecutiveData {
+  sharedBooksellerExecutive_delete?: SharedBooksellerExecutive_Key | null;
+}
+```
+
+To learn more about the `UseMutationResult` object, see the [TanStack React Query documentation](https://tanstack.com/query/v5/docs/framework/react/reference/useMutation).
+
+### Using `DeleteSharedBooksellerExecutive`'s Mutation hook function
+
+```javascript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, DeleteSharedBooksellerExecutiveVariables } from '@dataconnect/generated';
+import { useDeleteSharedBooksellerExecutive } from '@dataconnect/generated/react'
+
+export default function DeleteSharedBooksellerExecutiveComponent() {
+  // Call the Mutation hook function to get a `UseMutationResult` object which holds the state of your Mutation.
+  const mutation = useDeleteSharedBooksellerExecutive();
+
+  // You can also pass in a `DataConnect` instance to the Mutation hook function.
+  const dataConnect = getDataConnect(connectorConfig);
+  const mutation = useDeleteSharedBooksellerExecutive(dataConnect);
+
+  // You can also pass in a `useDataConnectMutationOptions` object to the Mutation hook function.
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  const mutation = useDeleteSharedBooksellerExecutive(options);
+
+  // You can also pass both a `DataConnect` instance and a `useDataConnectMutationOptions` object.
+  const dataConnect = getDataConnect(connectorConfig);
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  const mutation = useDeleteSharedBooksellerExecutive(dataConnect, options);
+
+  // After calling the Mutation hook function, you must call `UseMutationResult.mutate()` to execute the Mutation.
+  // The `useDeleteSharedBooksellerExecutive` Mutation requires an argument of type `DeleteSharedBooksellerExecutiveVariables`:
+  const deleteSharedBooksellerExecutiveVars: DeleteSharedBooksellerExecutiveVariables = {
+    sourceSpreadsheetId: ..., 
+    sourceSheetId: ..., 
+    sourceSheetRow: ..., 
+  };
+  mutation.mutate(deleteSharedBooksellerExecutiveVars);
+  // Variables can be defined inline as well.
+  mutation.mutate({ sourceSpreadsheetId: ..., sourceSheetId: ..., sourceSheetRow: ..., });
+
+  // You can also pass in a `useDataConnectMutationOptions` object to `UseMutationResult.mutate()`.
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  mutation.mutate(deleteSharedBooksellerExecutiveVars, options);
+
+  // Then, you can render your component dynamically based on the status of the Mutation.
+  if (mutation.isPending) {
+    return <div>Loading...</div>;
+  }
+
+  if (mutation.isError) {
+    return <div>Error: {mutation.error.message}</div>;
+  }
+
+  // If the Mutation is successful, you can access the data returned using the `UseMutationResult.data` field.
+  if (mutation.isSuccess) {
+    console.log(mutation.data.sharedBooksellerExecutive_delete);
+  }
+  return <div>Mutation execution {mutation.isSuccess ? 'successful' : 'failed'}!</div>;
+}
+```
+
+## UpsertSharedChristianIncumbent
+You can execute the `UpsertSharedChristianIncumbent` Mutation using the `UseMutationResult` object returned by the following Mutation hook function (which is defined in [dataconnect-generated/react/index.d.ts](./index.d.ts)):
+```javascript
+useUpsertSharedChristianIncumbent(options?: useDataConnectMutationOptions<UpsertSharedChristianIncumbentData, FirebaseError, UpsertSharedChristianIncumbentVariables>): UseDataConnectMutationResult<UpsertSharedChristianIncumbentData, UpsertSharedChristianIncumbentVariables>;
+```
+You can also pass in a `DataConnect` instance to the Mutation hook function.
+```javascript
+useUpsertSharedChristianIncumbent(dc: DataConnect, options?: useDataConnectMutationOptions<UpsertSharedChristianIncumbentData, FirebaseError, UpsertSharedChristianIncumbentVariables>): UseDataConnectMutationResult<UpsertSharedChristianIncumbentData, UpsertSharedChristianIncumbentVariables>;
+```
+
+### Variables
+The `UpsertSharedChristianIncumbent` Mutation requires an argument of type `UpsertSharedChristianIncumbentVariables`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+
+```javascript
+export interface UpsertSharedChristianIncumbentVariables {
+  organisationCode: string;
+  incumbentCode: string;
+  name: string;
+  religiousHierarchy1?: string | null;
+  religiousHierarchy2?: string | null;
+  contact1?: string | null;
+  contact2?: string | null;
+  email?: string | null;
+  sourceSpreadsheetId: string;
+  sourceSheetId: number;
+  sourceSheetRow: number;
+  sourceValues: unknown;
+  importedAt: TimestampString;
+}
+```
+### Return Type
+Recall that calling the `UpsertSharedChristianIncumbent` Mutation hook function returns a `UseMutationResult` object. This object holds the state of your Mutation, including whether the Mutation is loading, has completed, or has succeeded/failed, among other things.
+
+To check the status of a Mutation, use the `UseMutationResult.status` field. You can also check for pending / success / error status using the `UseMutationResult.isPending`, `UseMutationResult.isSuccess`, and `UseMutationResult.isError` fields.
+
+To execute the Mutation, call `UseMutationResult.mutate()`. This function executes the Mutation, but does not return the data from the Mutation.
+
+To access the data returned by a Mutation, use the `UseMutationResult.data` field. The data for the `UpsertSharedChristianIncumbent` Mutation is of type `UpsertSharedChristianIncumbentData`, which is defined in [dataconnect-generated/index.d.ts](../index.d.ts). It has the following fields:
+```javascript
+export interface UpsertSharedChristianIncumbentData {
+  sharedChristianIncumbent_upsert: SharedChristianIncumbent_Key;
+}
+```
+
+To learn more about the `UseMutationResult` object, see the [TanStack React Query documentation](https://tanstack.com/query/v5/docs/framework/react/reference/useMutation).
+
+### Using `UpsertSharedChristianIncumbent`'s Mutation hook function
+
+```javascript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, UpsertSharedChristianIncumbentVariables } from '@dataconnect/generated';
+import { useUpsertSharedChristianIncumbent } from '@dataconnect/generated/react'
+
+export default function UpsertSharedChristianIncumbentComponent() {
+  // Call the Mutation hook function to get a `UseMutationResult` object which holds the state of your Mutation.
+  const mutation = useUpsertSharedChristianIncumbent();
+
+  // You can also pass in a `DataConnect` instance to the Mutation hook function.
+  const dataConnect = getDataConnect(connectorConfig);
+  const mutation = useUpsertSharedChristianIncumbent(dataConnect);
+
+  // You can also pass in a `useDataConnectMutationOptions` object to the Mutation hook function.
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  const mutation = useUpsertSharedChristianIncumbent(options);
+
+  // You can also pass both a `DataConnect` instance and a `useDataConnectMutationOptions` object.
+  const dataConnect = getDataConnect(connectorConfig);
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  const mutation = useUpsertSharedChristianIncumbent(dataConnect, options);
+
+  // After calling the Mutation hook function, you must call `UseMutationResult.mutate()` to execute the Mutation.
+  // The `useUpsertSharedChristianIncumbent` Mutation requires an argument of type `UpsertSharedChristianIncumbentVariables`:
+  const upsertSharedChristianIncumbentVars: UpsertSharedChristianIncumbentVariables = {
+    organisationCode: ..., 
+    incumbentCode: ..., 
+    name: ..., 
+    religiousHierarchy1: ..., // optional
+    religiousHierarchy2: ..., // optional
+    contact1: ..., // optional
+    contact2: ..., // optional
+    email: ..., // optional
+    sourceSpreadsheetId: ..., 
+    sourceSheetId: ..., 
+    sourceSheetRow: ..., 
+    sourceValues: ..., 
+    importedAt: ..., 
+  };
+  mutation.mutate(upsertSharedChristianIncumbentVars);
+  // Variables can be defined inline as well.
+  mutation.mutate({ organisationCode: ..., incumbentCode: ..., name: ..., religiousHierarchy1: ..., religiousHierarchy2: ..., contact1: ..., contact2: ..., email: ..., sourceSpreadsheetId: ..., sourceSheetId: ..., sourceSheetRow: ..., sourceValues: ..., importedAt: ..., });
+
+  // You can also pass in a `useDataConnectMutationOptions` object to `UseMutationResult.mutate()`.
+  const options = {
+    onSuccess: () => { console.log('Mutation succeeded!'); }
+  };
+  mutation.mutate(upsertSharedChristianIncumbentVars, options);
+
+  // Then, you can render your component dynamically based on the status of the Mutation.
+  if (mutation.isPending) {
+    return <div>Loading...</div>;
+  }
+
+  if (mutation.isError) {
+    return <div>Error: {mutation.error.message}</div>;
+  }
+
+  // If the Mutation is successful, you can access the data returned using the `UseMutationResult.data` field.
+  if (mutation.isSuccess) {
+    console.log(mutation.data.sharedChristianIncumbent_upsert);
   }
   return <div>Mutation execution {mutation.isSuccess ? 'successful' : 'failed'}!</div>;
 }

@@ -358,6 +358,9 @@ export async function createReorder(sourceOrderId: number, input: ReorderInput) 
       pendingPayment: source.pendingPayment, contactNumbers: source.contactNumbers, notes: source.notes,
       commissionPartyType: source.commissionPartyType, commissionPartyCode: source.commissionPartyCode,
       commissionBooksellerExecutiveId: source.commissionBooksellerExecutiveId,
+      commissionOrganisationIncumbentId: source.commissionOrganisationIncumbentId,
+      commissionChristianIncumbentId: source.commissionChristianIncumbentId,
+      commissionOrganisationCode: source.commissionOrganisationCode,
       commissionPartyName: source.commissionPartyName, commissionPbsCode: source.commissionPbsCode,
       commissionPercentage: source.commissionPercentage
     } });
@@ -368,7 +371,8 @@ export async function createReorder(sourceOrderId: number, input: ReorderInput) 
     if (values.combinedItems.length) await tx.orderSheet2C2.createMany({ data: values.combinedItems.map(row => ({ ...row, ...identity })) });
     // Copy historical executive snapshots without consulting or changing defaults.
     if (source.schoolExecutives.length) await tx.orderSchoolExecutive.createMany({
-      data: source.schoolExecutives.map(({ schoolCode, incumbentCode, name }) => ({ schoolCode, incumbentCode, name, orderSheet1Id: order.orderSheet1Id }))
+      data: source.schoolExecutives.map(({ schoolCode, incumbentCode, name, executiveSource, booksellerExecutiveId, christianIncumbentId }) =>
+        ({ schoolCode, incumbentCode, name, executiveSource, booksellerExecutiveId, christianIncumbentId, orderSheet1Id: order.orderSheet1Id }))
     });
     return tx.orderSheet1.findUniqueOrThrow({ where: { orderSheet1Id: order.orderSheet1Id }, include: orderInclude });
   }, { timeout: 120000 });

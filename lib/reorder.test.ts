@@ -15,8 +15,9 @@ function source(overrides: Partial<SavedOrderInput> = {}): SavedOrderInput {
     booksellerType: "Saved type", booksellerRating: "A", booksellerDiscount: null, pendingPayment: true,
     commissionPartyType: "individual", commissionPartyCode: "Saved commission", commissionPercentage: new Prisma.Decimal("7.5"),
     commissionBooksellerExecutiveId: null, commissionPartyName: null, commissionPbsCode: null,
+    commissionOrganisationIncumbentId: null, commissionChristianIncumbentId: null, commissionOrganisationCode: null,
     contactNumbers: ["9876543210"], notes: "Saved order notes", createdAt: new Date("2025-01-01"), updatedAt: new Date("2025-01-01"),
-    schoolExecutives: [{ orderSheet1Id: 1, schoolCode: "PT1", incumbentCode: "IN1", name: "Historical executive" }],
+    schoolExecutives: [{ orderSheet1Id: 1, schoolCode: "PT1", incumbentCode: "IN1", name: "Historical executive", executiveSource: "executive", booksellerExecutiveId: null, christianIncumbentId: null }],
     descriptiveRows: [{ orderSheet2AId: 1, orderSheet1Id: 1, orderNo: 71, orderModificationNo: null,
       schoolCode: "PT1", schoolName: "Saved school", itemCode: "OLD", itemName: "Old book", quantity: 20,
       notes: "Old item notes", createdAt: new Date(), updatedAt: new Date() }],
@@ -37,6 +38,34 @@ test("bookseller executive identity snapshots survive edit defaults and reorder 
   assert.equal(values.sheet1.commissionPbsCode, "PBS00008");
   assert.equal(values.sheet1.commissionPartyCode, "BI000009");
   assert.equal(values.sheet1.commissionPercentage, 7.5);
+});
+
+test("incumbent identities and snapshots survive reorder overrides", () => {
+  for (const type of ["organisation_incumbent", "christian_incumbent"] as const) {
+    const original = source({ commissionPartyType: type, commissionPartyCode: "IN001",
+      commissionOrganisationIncumbentId: type === "organisation_incumbent" ? 7 : null,
+      commissionChristianIncumbentId: type === "christian_incumbent" ? 8 : null,
+      commissionPartyName: "Saved person", commissionOrganisationCode: "PR001" });
+    const values = buildReorderInput(original, { ...request, commissionPartyName: "Forged" } as ReorderInput, now);
+    assert.equal(values.sheet1.commissionPartyType, type);
+    assert.equal(values.sheet1.commissionOrganisationIncumbentId, original.commissionOrganisationIncumbentId ?? undefined);
+    assert.equal(values.sheet1.commissionChristianIncumbentId, original.commissionChristianIncumbentId ?? undefined);
+    assert.equal(values.sheet1.commissionPartyName, "Saved person");
+    assert.equal(values.sheet1.commissionOrganisationCode, "PR001");
+  }
+});
+
+test("reorders retain bookseller and Christian executive source identities", () => {
+  for (const executiveSource of ["bookseller", "christian"] as const) {
+    const original = source();
+    original.schoolExecutives[0] = { ...original.schoolExecutives[0], executiveSource,
+      booksellerExecutiveId: executiveSource === "bookseller" ? 11 : null,
+      christianIncumbentId: executiveSource === "christian" ? 12 : null };
+    const values = buildReorderInput(original, request, now);
+    assert.equal(values.schoolExecutives?.[0].executiveSource, executiveSource);
+    assert.equal(values.schoolExecutives?.[0].booksellerExecutiveId, original.schoolExecutives[0].booksellerExecutiveId);
+    assert.equal(values.schoolExecutives?.[0].christianIncumbentId, original.schoolExecutives[0].christianIncumbentId);
+  }
 });
 
 test("matched reorders retain the source session and reject a different session", () => {

@@ -12,7 +12,8 @@ function toInputDate(value: Date | null) {
 
 export function savedOrderToInput(order: SavedOrderInput): CreateOrderInput {
   return {
-    schoolExecutives: order.schoolExecutives.map(row => ({ schoolCode: row.schoolCode, incumbentCode: row.incumbentCode, name: row.name })),
+    schoolExecutives: order.schoolExecutives.map(row => ({ schoolCode: row.schoolCode, incumbentCode: row.incumbentCode, name: row.name,
+      executiveSource: row.executiveSource, booksellerExecutiveId: row.booksellerExecutiveId, christianIncumbentId: row.christianIncumbentId })),
     sheet1: {
       sessionYear: order.sessionYear ?? "",
       orderPlacedDate: toInputDate(order.orderPlacedDate),
@@ -39,6 +40,9 @@ export function savedOrderToInput(order: SavedOrderInput): CreateOrderInput {
       commissionPartyType: order.commissionPartyType ?? undefined,
       commissionPartyCode: order.commissionPartyCode ?? "",
       commissionBooksellerExecutiveId: order.commissionBooksellerExecutiveId ?? undefined,
+      commissionOrganisationIncumbentId: order.commissionOrganisationIncumbentId ?? undefined,
+      commissionChristianIncumbentId: order.commissionChristianIncumbentId ?? undefined,
+      commissionOrganisationCode: order.commissionOrganisationCode ?? undefined,
       commissionPartyName: order.commissionPartyName ?? undefined,
       commissionPbsCode: order.commissionPbsCode ?? undefined,
       commissionPercentage: order.commissionPercentage?.toNumber(),

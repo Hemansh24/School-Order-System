@@ -1,0 +1,36 @@
+CREATE TABLE "organisation_incumbents" (
+    "organisation_incumbent_id" SERIAL NOT NULL,
+    "organisation_code" TEXT NOT NULL,
+    "organisation_name" TEXT,
+    "entry_information" TEXT,
+    "year" TEXT,
+    "incumbent_code" TEXT NOT NULL,
+    "status" TEXT,
+    "name" TEXT NOT NULL,
+    "designation" TEXT,
+    "contact_1" TEXT,
+    "contact_2" TEXT,
+    "email" TEXT,
+    "address" TEXT,
+    "district_area" TEXT,
+    "state" TEXT,
+    "pin" TEXT,
+    "pan_number" TEXT,
+    "gst_number" TEXT,
+    "government_identification" TEXT,
+    "honorarium_or_commission" TEXT,
+    "honorarium_and_travel" TEXT,
+    "travel_only" TEXT,
+    "bank_account" TEXT,
+    "ifsc_code" TEXT,
+    "bank_details" TEXT,
+    "source_spreadsheet_id" TEXT NOT NULL,
+    "source_sheet_id" INTEGER NOT NULL,
+    "source_sheet_row" INTEGER NOT NULL,
+    "source_values" JSONB NOT NULL,
+    "imported_at" TIMESTAMPTZ(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "organisation_incumbents_pkey" PRIMARY KEY ("organisation_incumbent_id")
+);
+CREATE UNIQUE INDEX "organisation_incumbents_source_key" ON "organisation_incumbents"("source_spreadsheet_id", "source_sheet_id", "source_sheet_row");
+CREATE INDEX "organisation_incumbents_organisation_code_idx" ON "organisation_incumbents"("organisation_code");
+CREATE INDEX "organisation_incumbents_incumbent_code_idx" ON "organisation_incumbents"("incumbent_code");

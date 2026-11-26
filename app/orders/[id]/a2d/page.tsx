@@ -21,6 +21,6 @@ export default async function A2DOrderPage({ params }: { params: Promise<{ id: s
     getExecutiveReferenceData()
   ]);
   return <><PageHeader title={`A2D — Order ${order.orderNo}`} description="Assign existing item quantities to known end users." action={<ButtonLink href={`/orders/${sourceId}`}>Back to order</ButtonLink>} />
-    <A2DForm sourceId={sourceId} orderNo={order.orderNo} updatedAt={order.updatedAt.toISOString()} items={order.ambiguousItems.filter(row => row.groupedQuantity > 0).map(({ itemCode, itemName, groupedQuantity }) => ({ itemCode, itemName, groupedQuantity }))} schools={organisations.map(org => { const school = asSchool(org); return { schoolCode: school.schoolCode, schoolName: school.schoolName, referenceCodes: school.referenceCodes, groupCode: org.groupCode?.trim().toUpperCase() ?? null }; })} groups={groups} {...executiveReference} />
+    <A2DForm billingToType={order.billingToType} billingToCode={order.billingToCode} sourceId={sourceId} orderNo={order.orderNo} updatedAt={order.updatedAt.toISOString()} items={order.ambiguousItems.filter(row => row.groupedQuantity > 0).map(({ itemCode, itemName, groupedQuantity }) => ({ itemCode, itemName, groupedQuantity }))} schools={organisations.map(org => { const school = asSchool(org); return { schoolCode: school.schoolCode, schoolName: school.schoolName, referenceCodes: school.referenceCodes, groupCode: org.groupCode?.trim().toUpperCase() ?? null }; })} groups={groups} {...executiveReference} />
   </>;
 }

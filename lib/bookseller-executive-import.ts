@@ -8,16 +8,17 @@ export function parseBooksellerExecutiveRows(input: unknown) {
   const rows = input as Cell[][];
   const text = (value: Cell | undefined) => value == null ? "" : String(value).trim();
   const labels = (rows[0] ?? []).map(value => text(value).toLowerCase());
-  const column = (label: string) => {
-    const index = labels.indexOf(label);
-    if (index < 0) throw new Error(`Missing column: ${label}`);
-    return index;
+  const column = (...aliases: string[]) => {
+    const matches = labels.flatMap((label, index) => aliases.includes(label) ? [index] : []);
+    if (!matches.length) throw new Error(`Missing column: ${aliases[0]}`);
+    if (matches.length > 1) throw new Error(`Ambiguous column: ${aliases[0]}`);
+    return matches[0];
   };
   const columns = {
-    pbsCode: column("pre_bs_code"), incumbentCode: column("incumbent code"),
-    name: column("name"), designation: column("designation"),
-    contact1: column("contact 1"), contact2: column("contact 2"),
-    email: column("mail id")
+    pbsCode: column("pre_bs_code"), incumbentCode: column("incumbent code", "3_bookseller incumbent code - 672"),
+    name: column("name", "name of incumbent"), designation: column("designation"),
+    contact1: column("contact 1", "contact number"), contact2: column("contact 2", "contact"),
+    email: column("mail id", "email id")
   };
   const seenCodes = new Set<string>();
   const records = rows.slice(1).flatMap((row, offset) => {
@@ -29,7 +30,7 @@ export function parseBooksellerExecutiveRows(input: unknown) {
     if (!pbsCode || !incumbentCode || !name) {
       throw new Error(`Row ${sourceSheetRow}: PBS code, incumbent code and name are required.`);
     }
-    if (seenCodes.has(incumbentCode)) return [];
+    if (seenCodes.has(incumbentCode)) throw new Error(`Row ${sourceSheetRow}: Duplicate incumbent code ${incumbentCode}`);
     seenCodes.add(incumbentCode);
     return [{ pbsCode, incumbentCode, name, designation: text(row[columns.designation]) || null,
       contact1: text(row[columns.contact1]) || null, contact2: text(row[columns.contact2]) || null,

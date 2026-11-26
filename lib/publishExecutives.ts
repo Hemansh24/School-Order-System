@@ -40,7 +40,10 @@ export async function publishExecutives() {
       orderSheet1Id: assignment.orderSheet1Id,
       schoolCode: assignment.schoolCode,
       incumbentCode: assignment.incumbentCode,
-      name: assignment.name
+      name: assignment.name,
+      executiveSource: assignment.executiveSource,
+      booksellerExecutiveId: assignment.booksellerExecutiveId,
+      christianIncumbentId: assignment.christianIncumbentId
     });
   }
   return { executives: executives.length, defaults: defaults.length, orderAssignments: assignments.length };

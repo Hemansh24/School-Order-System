@@ -403,3 +403,44 @@ query ListSharedSchoolWiseDiscounts($limit: Int = 500, $offset: Int = 0)
     importedAt
   }
 }
+
+query ListSharedBooksellerExecutiveKeys($limit: Int = 500, $offset: Int = 0)
+@auth(level: NO_ACCESS) {
+  sharedBooksellerExecutives(orderBy: [{ sourceSpreadsheetId: ASC }, { sourceSheetId: ASC }, { sourceSheetRow: ASC }], limit: $limit, offset: $offset) {
+    sourceSpreadsheetId
+    sourceSheetId
+    sourceSheetRow
+  }
+}
+
+query ListSharedChristianIncumbents($limit: Int = 500, $offset: Int = 0)
+@auth(level: PUBLIC) {
+  sharedChristianIncumbents(orderBy: [{ sourceSpreadsheetId: ASC }, { sourceSheetId: ASC }, { sourceSheetRow: ASC }], limit: $limit, offset: $offset) {
+    organisationCode
+    incumbentCode
+    name
+    religiousHierarchy1
+    religiousHierarchy2
+    contact1
+    contact2
+    email
+    sourceSpreadsheetId
+    sourceSheetId
+    sourceSheetRow
+    sourceValues
+    importedAt
+  }
+}
+
+query ListSharedOrderSchoolExecutives($limit: Int = 500, $offset: Int = 0)
+@auth(level: NO_ACCESS) {
+  sharedOrderSchoolExecutives(orderBy: [{ orderSheet1Id: ASC }, { schoolCode: ASC }], limit: $limit, offset: $offset) {
+    orderSheet1Id
+    schoolCode
+    incumbentCode
+    name
+    executiveSource
+    booksellerExecutiveId
+    christianIncumbentId
+  }
+}

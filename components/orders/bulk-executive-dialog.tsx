@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { SubmitButton } from "@/components/ui";
 import { createPartySearchMatcher } from "@/lib/party-search";
 import type { ExecutiveOption } from "@/components/orders/executive-picker";
+import { executiveIdentity } from "@/lib/executive-eligibility";
 
 export function BulkExecutiveDialog({ executives, selectedSchoolCount, disabled, onApply }: {
   executives: ExecutiveOption[];
@@ -19,7 +20,7 @@ export function BulkExecutiveDialog({ executives, selectedSchoolCount, disabled,
   const [announcement, setAnnouncement] = useState("");
   const matchesSearch = createPartySearchMatcher(query);
   const matches = isOpen ? executives.filter(executive => matchesSearch({ code: executive.incumbentCode, name: executive.name })) : [];
-  const selectedExecutive = selected ? executives.find(executive => executive.incumbentCode === selected.incumbentCode) : undefined;
+  const selectedExecutive = selected ? executives.find(executive => executiveIdentity(executive) === executiveIdentity(selected)) : undefined;
 
   useEffect(() => {
     if (isOpen && dialog.current && !dialog.current.open) dialog.current.showModal();
@@ -52,10 +53,11 @@ export function BulkExecutiveDialog({ executives, selectedSchoolCount, disabled,
           onKeyDown={event => { if (event.key === "Enter") event.preventDefault(); }} />
       </label>
       {!selectedExecutive ? <div className="mt-2 max-h-56 overflow-y-auto rounded-md border border-line">
-        {matches.slice(0, 50).map(executive => <button key={executive.incumbentCode} type="button"
+        {matches.slice(0, 50).map(executive => <button key={executiveIdentity(executive)} type="button"
           className="focus-ring block w-full break-words px-3 py-2 text-left text-sm hover:bg-canvas"
           onClick={() => { setSelected(executive); setQuery(`${executive.incumbentCode} ${executive.name}`); }}>
           <span className="font-semibold">{executive.incumbentCode}</span> <span>{executive.name}</span>
+          {executive.context ? <span className="block text-xs text-muted">{executive.context}</span> : null}
         </button>)}
         {!matches.length ? <p className="p-3 text-sm text-muted">{executives.length ? "No matching executive found. Try another incumbent code or name." : "No executives are available in the executive table."}</p> : null}
         {matches.length > 50 ? <p className="border-t border-line p-3 text-xs text-muted">Showing the first 50 matches. Refine your search to find an executive.</p> : null}

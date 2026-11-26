@@ -258,6 +258,9 @@ type SharedOrderSchoolExecutive
   schoolCode: String! @col(name: "school_code")
   incumbentCode: String @col(name: "incumbent_code")
   name: String!
+  executiveSource: String @col(name: "executive_source")
+  booksellerExecutiveId: Int @col(name: "bookseller_executive_id")
+  christianIncumbentId: Int @col(name: "christian_incumbent_id")
   syncedAt: Timestamp! @col(name: "synced_at")
 }
 
@@ -292,5 +295,22 @@ type SharedSchoolWiseDiscount
   discount: String
   groupCode: String @col(name: "group_code")
   groupName: String @col(name: "group_name")
+  importedAt: Timestamp! @col(name: "imported_at")
+}
+
+type SharedChristianIncumbent
+@table(name: "shared_christian_incumbents", key: ["sourceSpreadsheetId", "sourceSheetId", "sourceSheetRow"]) {
+  organisationCode: String! @col(name: "organisation_code")
+  incumbentCode: String! @col(name: "incumbent_code")
+  name: String!
+  religiousHierarchy1: String @col(name: "religious_hierarchy_1")
+  religiousHierarchy2: String @col(name: "religious_hierarchy_2")
+  contact1: String @col(name: "contact_1")
+  contact2: String @col(name: "contact_2")
+  email: String
+  sourceSpreadsheetId: String! @col(name: "source_spreadsheet_id")
+  sourceSheetId: Int! @col(name: "source_sheet_id")
+  sourceSheetRow: Int! @col(name: "source_sheet_row")
+  sourceValues: Any! @col(name: "source_values")
   importedAt: Timestamp! @col(name: "imported_at")
 }

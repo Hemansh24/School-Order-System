@@ -29,6 +29,9 @@ This README will guide you through the process of using the generated JavaScript
   - [*ListSharedExecutives*](#listsharedexecutives)
   - [*ListSharedSchoolExecutiveDefaults*](#listsharedschoolexecutivedefaults)
   - [*ListSharedSchoolWiseDiscounts*](#listsharedschoolwisediscounts)
+  - [*ListSharedBooksellerExecutiveKeys*](#listsharedbooksellerexecutivekeys)
+  - [*ListSharedChristianIncumbents*](#listsharedchristianincumbents)
+  - [*ListSharedOrderSchoolExecutives*](#listsharedorderschoolexecutives)
 - [**Mutations**](#mutations)
   - [*SetBooksellerActualDiscount*](#setbookselleractualdiscount)
   - [*UpsertChristianGroup*](#upsertchristiangroup)
@@ -44,6 +47,8 @@ This README will guide you through the process of using the generated JavaScript
   - [*UpsertSharedOrderSchoolExecutive*](#upsertsharedorderschoolexecutive)
   - [*UpsertSharedBooksellerExecutive*](#upsertsharedbooksellerexecutive)
   - [*UpsertSharedSchoolWiseDiscount*](#upsertsharedschoolwisediscount)
+  - [*DeleteSharedBooksellerExecutive*](#deletesharedbooksellerexecutive)
+  - [*UpsertSharedChristianIncumbent*](#upsertsharedchristianincumbent)
 
 # Accessing the connector
 A connector is a collection of Queries and Mutations. One SDK is generated for each connector - this SDK is generated for the connector `example`. You can find more information about connectors in the [Data Connect documentation](https://firebase.google.com/docs/data-connect#how-does).
@@ -2538,6 +2543,380 @@ executeQuery(ref).then((response) => {
 });
 ```
 
+## ListSharedBooksellerExecutiveKeys
+You can execute the `ListSharedBooksellerExecutiveKeys` query using the following action shortcut function, or by calling `executeQuery()` after calling the following `QueryRef` function, both of which are defined in [dataconnect-generated/index.d.ts](./index.d.ts):
+```typescript
+listSharedBooksellerExecutiveKeys(vars?: ListSharedBooksellerExecutiveKeysVariables, options?: ExecuteQueryOptions): QueryPromise<ListSharedBooksellerExecutiveKeysData, ListSharedBooksellerExecutiveKeysVariables>;
+
+interface ListSharedBooksellerExecutiveKeysRef {
+  ...
+  /* Allow users to create refs without passing in DataConnect */
+  (vars?: ListSharedBooksellerExecutiveKeysVariables): QueryRef<ListSharedBooksellerExecutiveKeysData, ListSharedBooksellerExecutiveKeysVariables>;
+}
+export const listSharedBooksellerExecutiveKeysRef: ListSharedBooksellerExecutiveKeysRef;
+```
+You can also pass in a `DataConnect` instance to the action shortcut function or `QueryRef` function.
+```typescript
+listSharedBooksellerExecutiveKeys(dc: DataConnect, vars?: ListSharedBooksellerExecutiveKeysVariables, options?: ExecuteQueryOptions): QueryPromise<ListSharedBooksellerExecutiveKeysData, ListSharedBooksellerExecutiveKeysVariables>;
+
+interface ListSharedBooksellerExecutiveKeysRef {
+  ...
+  (dc: DataConnect, vars?: ListSharedBooksellerExecutiveKeysVariables): QueryRef<ListSharedBooksellerExecutiveKeysData, ListSharedBooksellerExecutiveKeysVariables>;
+}
+export const listSharedBooksellerExecutiveKeysRef: ListSharedBooksellerExecutiveKeysRef;
+```
+
+If you need the name of the operation without creating a ref, you can retrieve the operation name by calling the `operationName` property on the listSharedBooksellerExecutiveKeysRef:
+```typescript
+const name = listSharedBooksellerExecutiveKeysRef.operationName;
+console.log(name);
+```
+
+### Variables
+The `ListSharedBooksellerExecutiveKeys` query has an optional argument of type `ListSharedBooksellerExecutiveKeysVariables`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+
+```typescript
+export interface ListSharedBooksellerExecutiveKeysVariables {
+  limit?: number | null;
+  offset?: number | null;
+}
+```
+### Return Type
+Recall that executing the `ListSharedBooksellerExecutiveKeys` query returns a `QueryPromise` that resolves to an object with a `data` property.
+
+The `data` property is an object of type `ListSharedBooksellerExecutiveKeysData`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+```typescript
+export interface ListSharedBooksellerExecutiveKeysData {
+  sharedBooksellerExecutives: ({
+    sourceSpreadsheetId: string;
+    sourceSheetId: number;
+    sourceSheetRow: number;
+  } & SharedBooksellerExecutive_Key)[];
+}
+```
+### Using `ListSharedBooksellerExecutiveKeys`'s action shortcut function
+
+```typescript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, listSharedBooksellerExecutiveKeys, ListSharedBooksellerExecutiveKeysVariables } from '@dataconnect/generated';
+
+// The `ListSharedBooksellerExecutiveKeys` query has an optional argument of type `ListSharedBooksellerExecutiveKeysVariables`:
+const listSharedBooksellerExecutiveKeysVars: ListSharedBooksellerExecutiveKeysVariables = {
+  limit: ..., // optional
+  offset: ..., // optional
+};
+
+// Call the `listSharedBooksellerExecutiveKeys()` function to execute the query.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await listSharedBooksellerExecutiveKeys(listSharedBooksellerExecutiveKeysVars);
+// Variables can be defined inline as well.
+const { data } = await listSharedBooksellerExecutiveKeys({ limit: ..., offset: ..., });
+// Since all variables are optional for this query, you can omit the `ListSharedBooksellerExecutiveKeysVariables` argument.
+const { data } = await listSharedBooksellerExecutiveKeys();
+
+// You can also pass in a `DataConnect` instance to the action shortcut function.
+const dataConnect = getDataConnect(connectorConfig);
+const { data } = await listSharedBooksellerExecutiveKeys(dataConnect, listSharedBooksellerExecutiveKeysVars);
+
+console.log(data.sharedBooksellerExecutives);
+
+// Or, you can use the `Promise` API.
+listSharedBooksellerExecutiveKeys(listSharedBooksellerExecutiveKeysVars).then((response) => {
+  const data = response.data;
+  console.log(data.sharedBooksellerExecutives);
+});
+```
+
+### Using `ListSharedBooksellerExecutiveKeys`'s `QueryRef` function
+
+```typescript
+import { getDataConnect, executeQuery } from 'firebase/data-connect';
+import { connectorConfig, listSharedBooksellerExecutiveKeysRef, ListSharedBooksellerExecutiveKeysVariables } from '@dataconnect/generated';
+
+// The `ListSharedBooksellerExecutiveKeys` query has an optional argument of type `ListSharedBooksellerExecutiveKeysVariables`:
+const listSharedBooksellerExecutiveKeysVars: ListSharedBooksellerExecutiveKeysVariables = {
+  limit: ..., // optional
+  offset: ..., // optional
+};
+
+// Call the `listSharedBooksellerExecutiveKeysRef()` function to get a reference to the query.
+const ref = listSharedBooksellerExecutiveKeysRef(listSharedBooksellerExecutiveKeysVars);
+// Variables can be defined inline as well.
+const ref = listSharedBooksellerExecutiveKeysRef({ limit: ..., offset: ..., });
+// Since all variables are optional for this query, you can omit the `ListSharedBooksellerExecutiveKeysVariables` argument.
+const ref = listSharedBooksellerExecutiveKeysRef();
+
+// You can also pass in a `DataConnect` instance to the `QueryRef` function.
+const dataConnect = getDataConnect(connectorConfig);
+const ref = listSharedBooksellerExecutiveKeysRef(dataConnect, listSharedBooksellerExecutiveKeysVars);
+
+// Call `executeQuery()` on the reference to execute the query.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await executeQuery(ref);
+
+console.log(data.sharedBooksellerExecutives);
+
+// Or, you can use the `Promise` API.
+executeQuery(ref).then((response) => {
+  const data = response.data;
+  console.log(data.sharedBooksellerExecutives);
+});
+```
+
+## ListSharedChristianIncumbents
+You can execute the `ListSharedChristianIncumbents` query using the following action shortcut function, or by calling `executeQuery()` after calling the following `QueryRef` function, both of which are defined in [dataconnect-generated/index.d.ts](./index.d.ts):
+```typescript
+listSharedChristianIncumbents(vars?: ListSharedChristianIncumbentsVariables, options?: ExecuteQueryOptions): QueryPromise<ListSharedChristianIncumbentsData, ListSharedChristianIncumbentsVariables>;
+
+interface ListSharedChristianIncumbentsRef {
+  ...
+  /* Allow users to create refs without passing in DataConnect */
+  (vars?: ListSharedChristianIncumbentsVariables): QueryRef<ListSharedChristianIncumbentsData, ListSharedChristianIncumbentsVariables>;
+}
+export const listSharedChristianIncumbentsRef: ListSharedChristianIncumbentsRef;
+```
+You can also pass in a `DataConnect` instance to the action shortcut function or `QueryRef` function.
+```typescript
+listSharedChristianIncumbents(dc: DataConnect, vars?: ListSharedChristianIncumbentsVariables, options?: ExecuteQueryOptions): QueryPromise<ListSharedChristianIncumbentsData, ListSharedChristianIncumbentsVariables>;
+
+interface ListSharedChristianIncumbentsRef {
+  ...
+  (dc: DataConnect, vars?: ListSharedChristianIncumbentsVariables): QueryRef<ListSharedChristianIncumbentsData, ListSharedChristianIncumbentsVariables>;
+}
+export const listSharedChristianIncumbentsRef: ListSharedChristianIncumbentsRef;
+```
+
+If you need the name of the operation without creating a ref, you can retrieve the operation name by calling the `operationName` property on the listSharedChristianIncumbentsRef:
+```typescript
+const name = listSharedChristianIncumbentsRef.operationName;
+console.log(name);
+```
+
+### Variables
+The `ListSharedChristianIncumbents` query has an optional argument of type `ListSharedChristianIncumbentsVariables`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+
+```typescript
+export interface ListSharedChristianIncumbentsVariables {
+  limit?: number | null;
+  offset?: number | null;
+}
+```
+### Return Type
+Recall that executing the `ListSharedChristianIncumbents` query returns a `QueryPromise` that resolves to an object with a `data` property.
+
+The `data` property is an object of type `ListSharedChristianIncumbentsData`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+```typescript
+export interface ListSharedChristianIncumbentsData {
+  sharedChristianIncumbents: ({
+    organisationCode: string;
+    incumbentCode: string;
+    name: string;
+    religiousHierarchy1?: string | null;
+    religiousHierarchy2?: string | null;
+    contact1?: string | null;
+    contact2?: string | null;
+    email?: string | null;
+    sourceSpreadsheetId: string;
+    sourceSheetId: number;
+    sourceSheetRow: number;
+    sourceValues: unknown;
+    importedAt: TimestampString;
+  } & SharedChristianIncumbent_Key)[];
+}
+```
+### Using `ListSharedChristianIncumbents`'s action shortcut function
+
+```typescript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, listSharedChristianIncumbents, ListSharedChristianIncumbentsVariables } from '@dataconnect/generated';
+
+// The `ListSharedChristianIncumbents` query has an optional argument of type `ListSharedChristianIncumbentsVariables`:
+const listSharedChristianIncumbentsVars: ListSharedChristianIncumbentsVariables = {
+  limit: ..., // optional
+  offset: ..., // optional
+};
+
+// Call the `listSharedChristianIncumbents()` function to execute the query.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await listSharedChristianIncumbents(listSharedChristianIncumbentsVars);
+// Variables can be defined inline as well.
+const { data } = await listSharedChristianIncumbents({ limit: ..., offset: ..., });
+// Since all variables are optional for this query, you can omit the `ListSharedChristianIncumbentsVariables` argument.
+const { data } = await listSharedChristianIncumbents();
+
+// You can also pass in a `DataConnect` instance to the action shortcut function.
+const dataConnect = getDataConnect(connectorConfig);
+const { data } = await listSharedChristianIncumbents(dataConnect, listSharedChristianIncumbentsVars);
+
+console.log(data.sharedChristianIncumbents);
+
+// Or, you can use the `Promise` API.
+listSharedChristianIncumbents(listSharedChristianIncumbentsVars).then((response) => {
+  const data = response.data;
+  console.log(data.sharedChristianIncumbents);
+});
+```
+
+### Using `ListSharedChristianIncumbents`'s `QueryRef` function
+
+```typescript
+import { getDataConnect, executeQuery } from 'firebase/data-connect';
+import { connectorConfig, listSharedChristianIncumbentsRef, ListSharedChristianIncumbentsVariables } from '@dataconnect/generated';
+
+// The `ListSharedChristianIncumbents` query has an optional argument of type `ListSharedChristianIncumbentsVariables`:
+const listSharedChristianIncumbentsVars: ListSharedChristianIncumbentsVariables = {
+  limit: ..., // optional
+  offset: ..., // optional
+};
+
+// Call the `listSharedChristianIncumbentsRef()` function to get a reference to the query.
+const ref = listSharedChristianIncumbentsRef(listSharedChristianIncumbentsVars);
+// Variables can be defined inline as well.
+const ref = listSharedChristianIncumbentsRef({ limit: ..., offset: ..., });
+// Since all variables are optional for this query, you can omit the `ListSharedChristianIncumbentsVariables` argument.
+const ref = listSharedChristianIncumbentsRef();
+
+// You can also pass in a `DataConnect` instance to the `QueryRef` function.
+const dataConnect = getDataConnect(connectorConfig);
+const ref = listSharedChristianIncumbentsRef(dataConnect, listSharedChristianIncumbentsVars);
+
+// Call `executeQuery()` on the reference to execute the query.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await executeQuery(ref);
+
+console.log(data.sharedChristianIncumbents);
+
+// Or, you can use the `Promise` API.
+executeQuery(ref).then((response) => {
+  const data = response.data;
+  console.log(data.sharedChristianIncumbents);
+});
+```
+
+## ListSharedOrderSchoolExecutives
+You can execute the `ListSharedOrderSchoolExecutives` query using the following action shortcut function, or by calling `executeQuery()` after calling the following `QueryRef` function, both of which are defined in [dataconnect-generated/index.d.ts](./index.d.ts):
+```typescript
+listSharedOrderSchoolExecutives(vars?: ListSharedOrderSchoolExecutivesVariables, options?: ExecuteQueryOptions): QueryPromise<ListSharedOrderSchoolExecutivesData, ListSharedOrderSchoolExecutivesVariables>;
+
+interface ListSharedOrderSchoolExecutivesRef {
+  ...
+  /* Allow users to create refs without passing in DataConnect */
+  (vars?: ListSharedOrderSchoolExecutivesVariables): QueryRef<ListSharedOrderSchoolExecutivesData, ListSharedOrderSchoolExecutivesVariables>;
+}
+export const listSharedOrderSchoolExecutivesRef: ListSharedOrderSchoolExecutivesRef;
+```
+You can also pass in a `DataConnect` instance to the action shortcut function or `QueryRef` function.
+```typescript
+listSharedOrderSchoolExecutives(dc: DataConnect, vars?: ListSharedOrderSchoolExecutivesVariables, options?: ExecuteQueryOptions): QueryPromise<ListSharedOrderSchoolExecutivesData, ListSharedOrderSchoolExecutivesVariables>;
+
+interface ListSharedOrderSchoolExecutivesRef {
+  ...
+  (dc: DataConnect, vars?: ListSharedOrderSchoolExecutivesVariables): QueryRef<ListSharedOrderSchoolExecutivesData, ListSharedOrderSchoolExecutivesVariables>;
+}
+export const listSharedOrderSchoolExecutivesRef: ListSharedOrderSchoolExecutivesRef;
+```
+
+If you need the name of the operation without creating a ref, you can retrieve the operation name by calling the `operationName` property on the listSharedOrderSchoolExecutivesRef:
+```typescript
+const name = listSharedOrderSchoolExecutivesRef.operationName;
+console.log(name);
+```
+
+### Variables
+The `ListSharedOrderSchoolExecutives` query has an optional argument of type `ListSharedOrderSchoolExecutivesVariables`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+
+```typescript
+export interface ListSharedOrderSchoolExecutivesVariables {
+  limit?: number | null;
+  offset?: number | null;
+}
+```
+### Return Type
+Recall that executing the `ListSharedOrderSchoolExecutives` query returns a `QueryPromise` that resolves to an object with a `data` property.
+
+The `data` property is an object of type `ListSharedOrderSchoolExecutivesData`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+```typescript
+export interface ListSharedOrderSchoolExecutivesData {
+  sharedOrderSchoolExecutives: ({
+    orderSheet1Id: number;
+    schoolCode: string;
+    incumbentCode?: string | null;
+    name: string;
+    executiveSource?: string | null;
+    booksellerExecutiveId?: number | null;
+    christianIncumbentId?: number | null;
+  } & SharedOrderSchoolExecutive_Key)[];
+}
+```
+### Using `ListSharedOrderSchoolExecutives`'s action shortcut function
+
+```typescript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, listSharedOrderSchoolExecutives, ListSharedOrderSchoolExecutivesVariables } from '@dataconnect/generated';
+
+// The `ListSharedOrderSchoolExecutives` query has an optional argument of type `ListSharedOrderSchoolExecutivesVariables`:
+const listSharedOrderSchoolExecutivesVars: ListSharedOrderSchoolExecutivesVariables = {
+  limit: ..., // optional
+  offset: ..., // optional
+};
+
+// Call the `listSharedOrderSchoolExecutives()` function to execute the query.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await listSharedOrderSchoolExecutives(listSharedOrderSchoolExecutivesVars);
+// Variables can be defined inline as well.
+const { data } = await listSharedOrderSchoolExecutives({ limit: ..., offset: ..., });
+// Since all variables are optional for this query, you can omit the `ListSharedOrderSchoolExecutivesVariables` argument.
+const { data } = await listSharedOrderSchoolExecutives();
+
+// You can also pass in a `DataConnect` instance to the action shortcut function.
+const dataConnect = getDataConnect(connectorConfig);
+const { data } = await listSharedOrderSchoolExecutives(dataConnect, listSharedOrderSchoolExecutivesVars);
+
+console.log(data.sharedOrderSchoolExecutives);
+
+// Or, you can use the `Promise` API.
+listSharedOrderSchoolExecutives(listSharedOrderSchoolExecutivesVars).then((response) => {
+  const data = response.data;
+  console.log(data.sharedOrderSchoolExecutives);
+});
+```
+
+### Using `ListSharedOrderSchoolExecutives`'s `QueryRef` function
+
+```typescript
+import { getDataConnect, executeQuery } from 'firebase/data-connect';
+import { connectorConfig, listSharedOrderSchoolExecutivesRef, ListSharedOrderSchoolExecutivesVariables } from '@dataconnect/generated';
+
+// The `ListSharedOrderSchoolExecutives` query has an optional argument of type `ListSharedOrderSchoolExecutivesVariables`:
+const listSharedOrderSchoolExecutivesVars: ListSharedOrderSchoolExecutivesVariables = {
+  limit: ..., // optional
+  offset: ..., // optional
+};
+
+// Call the `listSharedOrderSchoolExecutivesRef()` function to get a reference to the query.
+const ref = listSharedOrderSchoolExecutivesRef(listSharedOrderSchoolExecutivesVars);
+// Variables can be defined inline as well.
+const ref = listSharedOrderSchoolExecutivesRef({ limit: ..., offset: ..., });
+// Since all variables are optional for this query, you can omit the `ListSharedOrderSchoolExecutivesVariables` argument.
+const ref = listSharedOrderSchoolExecutivesRef();
+
+// You can also pass in a `DataConnect` instance to the `QueryRef` function.
+const dataConnect = getDataConnect(connectorConfig);
+const ref = listSharedOrderSchoolExecutivesRef(dataConnect, listSharedOrderSchoolExecutivesVars);
+
+// Call `executeQuery()` on the reference to execute the query.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await executeQuery(ref);
+
+console.log(data.sharedOrderSchoolExecutives);
+
+// Or, you can use the `Promise` API.
+executeQuery(ref).then((response) => {
+  const data = response.data;
+  console.log(data.sharedOrderSchoolExecutives);
+});
+```
+
 # Mutations
 
 There are two ways to execute a Data Connect Mutation using the generated Web SDK:
@@ -4012,6 +4391,9 @@ export interface UpsertSharedOrderSchoolExecutiveVariables {
   schoolCode: string;
   incumbentCode?: string | null;
   name: string;
+  executiveSource?: string | null;
+  booksellerExecutiveId?: number | null;
+  christianIncumbentId?: number | null;
 }
 ```
 ### Return Type
@@ -4035,13 +4417,16 @@ const upsertSharedOrderSchoolExecutiveVars: UpsertSharedOrderSchoolExecutiveVari
   schoolCode: ..., 
   incumbentCode: ..., // optional
   name: ..., 
+  executiveSource: ..., // optional
+  booksellerExecutiveId: ..., // optional
+  christianIncumbentId: ..., // optional
 };
 
 // Call the `upsertSharedOrderSchoolExecutive()` function to execute the mutation.
 // You can use the `await` keyword to wait for the promise to resolve.
 const { data } = await upsertSharedOrderSchoolExecutive(upsertSharedOrderSchoolExecutiveVars);
 // Variables can be defined inline as well.
-const { data } = await upsertSharedOrderSchoolExecutive({ orderSheet1Id: ..., schoolCode: ..., incumbentCode: ..., name: ..., });
+const { data } = await upsertSharedOrderSchoolExecutive({ orderSheet1Id: ..., schoolCode: ..., incumbentCode: ..., name: ..., executiveSource: ..., booksellerExecutiveId: ..., christianIncumbentId: ..., });
 
 // You can also pass in a `DataConnect` instance to the action shortcut function.
 const dataConnect = getDataConnect(connectorConfig);
@@ -4068,12 +4453,15 @@ const upsertSharedOrderSchoolExecutiveVars: UpsertSharedOrderSchoolExecutiveVari
   schoolCode: ..., 
   incumbentCode: ..., // optional
   name: ..., 
+  executiveSource: ..., // optional
+  booksellerExecutiveId: ..., // optional
+  christianIncumbentId: ..., // optional
 };
 
 // Call the `upsertSharedOrderSchoolExecutiveRef()` function to get a reference to the mutation.
 const ref = upsertSharedOrderSchoolExecutiveRef(upsertSharedOrderSchoolExecutiveVars);
 // Variables can be defined inline as well.
-const ref = upsertSharedOrderSchoolExecutiveRef({ orderSheet1Id: ..., schoolCode: ..., incumbentCode: ..., name: ..., });
+const ref = upsertSharedOrderSchoolExecutiveRef({ orderSheet1Id: ..., schoolCode: ..., incumbentCode: ..., name: ..., executiveSource: ..., booksellerExecutiveId: ..., christianIncumbentId: ..., });
 
 // You can also pass in a `DataConnect` instance to the `MutationRef` function.
 const dataConnect = getDataConnect(connectorConfig);
@@ -4376,6 +4764,266 @@ console.log(data.sharedSchoolWiseDiscount_upsert);
 executeMutation(ref).then((response) => {
   const data = response.data;
   console.log(data.sharedSchoolWiseDiscount_upsert);
+});
+```
+
+## DeleteSharedBooksellerExecutive
+You can execute the `DeleteSharedBooksellerExecutive` mutation using the following action shortcut function, or by calling `executeMutation()` after calling the following `MutationRef` function, both of which are defined in [dataconnect-generated/index.d.ts](./index.d.ts):
+```typescript
+deleteSharedBooksellerExecutive(vars: DeleteSharedBooksellerExecutiveVariables): MutationPromise<DeleteSharedBooksellerExecutiveData, DeleteSharedBooksellerExecutiveVariables>;
+
+interface DeleteSharedBooksellerExecutiveRef {
+  ...
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: DeleteSharedBooksellerExecutiveVariables): MutationRef<DeleteSharedBooksellerExecutiveData, DeleteSharedBooksellerExecutiveVariables>;
+}
+export const deleteSharedBooksellerExecutiveRef: DeleteSharedBooksellerExecutiveRef;
+```
+You can also pass in a `DataConnect` instance to the action shortcut function or `MutationRef` function.
+```typescript
+deleteSharedBooksellerExecutive(dc: DataConnect, vars: DeleteSharedBooksellerExecutiveVariables): MutationPromise<DeleteSharedBooksellerExecutiveData, DeleteSharedBooksellerExecutiveVariables>;
+
+interface DeleteSharedBooksellerExecutiveRef {
+  ...
+  (dc: DataConnect, vars: DeleteSharedBooksellerExecutiveVariables): MutationRef<DeleteSharedBooksellerExecutiveData, DeleteSharedBooksellerExecutiveVariables>;
+}
+export const deleteSharedBooksellerExecutiveRef: DeleteSharedBooksellerExecutiveRef;
+```
+
+If you need the name of the operation without creating a ref, you can retrieve the operation name by calling the `operationName` property on the deleteSharedBooksellerExecutiveRef:
+```typescript
+const name = deleteSharedBooksellerExecutiveRef.operationName;
+console.log(name);
+```
+
+### Variables
+The `DeleteSharedBooksellerExecutive` mutation requires an argument of type `DeleteSharedBooksellerExecutiveVariables`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+
+```typescript
+export interface DeleteSharedBooksellerExecutiveVariables {
+  sourceSpreadsheetId: string;
+  sourceSheetId: number;
+  sourceSheetRow: number;
+}
+```
+### Return Type
+Recall that executing the `DeleteSharedBooksellerExecutive` mutation returns a `MutationPromise` that resolves to an object with a `data` property.
+
+The `data` property is an object of type `DeleteSharedBooksellerExecutiveData`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+```typescript
+export interface DeleteSharedBooksellerExecutiveData {
+  sharedBooksellerExecutive_delete?: SharedBooksellerExecutive_Key | null;
+}
+```
+### Using `DeleteSharedBooksellerExecutive`'s action shortcut function
+
+```typescript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, deleteSharedBooksellerExecutive, DeleteSharedBooksellerExecutiveVariables } from '@dataconnect/generated';
+
+// The `DeleteSharedBooksellerExecutive` mutation requires an argument of type `DeleteSharedBooksellerExecutiveVariables`:
+const deleteSharedBooksellerExecutiveVars: DeleteSharedBooksellerExecutiveVariables = {
+  sourceSpreadsheetId: ..., 
+  sourceSheetId: ..., 
+  sourceSheetRow: ..., 
+};
+
+// Call the `deleteSharedBooksellerExecutive()` function to execute the mutation.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await deleteSharedBooksellerExecutive(deleteSharedBooksellerExecutiveVars);
+// Variables can be defined inline as well.
+const { data } = await deleteSharedBooksellerExecutive({ sourceSpreadsheetId: ..., sourceSheetId: ..., sourceSheetRow: ..., });
+
+// You can also pass in a `DataConnect` instance to the action shortcut function.
+const dataConnect = getDataConnect(connectorConfig);
+const { data } = await deleteSharedBooksellerExecutive(dataConnect, deleteSharedBooksellerExecutiveVars);
+
+console.log(data.sharedBooksellerExecutive_delete);
+
+// Or, you can use the `Promise` API.
+deleteSharedBooksellerExecutive(deleteSharedBooksellerExecutiveVars).then((response) => {
+  const data = response.data;
+  console.log(data.sharedBooksellerExecutive_delete);
+});
+```
+
+### Using `DeleteSharedBooksellerExecutive`'s `MutationRef` function
+
+```typescript
+import { getDataConnect, executeMutation } from 'firebase/data-connect';
+import { connectorConfig, deleteSharedBooksellerExecutiveRef, DeleteSharedBooksellerExecutiveVariables } from '@dataconnect/generated';
+
+// The `DeleteSharedBooksellerExecutive` mutation requires an argument of type `DeleteSharedBooksellerExecutiveVariables`:
+const deleteSharedBooksellerExecutiveVars: DeleteSharedBooksellerExecutiveVariables = {
+  sourceSpreadsheetId: ..., 
+  sourceSheetId: ..., 
+  sourceSheetRow: ..., 
+};
+
+// Call the `deleteSharedBooksellerExecutiveRef()` function to get a reference to the mutation.
+const ref = deleteSharedBooksellerExecutiveRef(deleteSharedBooksellerExecutiveVars);
+// Variables can be defined inline as well.
+const ref = deleteSharedBooksellerExecutiveRef({ sourceSpreadsheetId: ..., sourceSheetId: ..., sourceSheetRow: ..., });
+
+// You can also pass in a `DataConnect` instance to the `MutationRef` function.
+const dataConnect = getDataConnect(connectorConfig);
+const ref = deleteSharedBooksellerExecutiveRef(dataConnect, deleteSharedBooksellerExecutiveVars);
+
+// Call `executeMutation()` on the reference to execute the mutation.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await executeMutation(ref);
+
+console.log(data.sharedBooksellerExecutive_delete);
+
+// Or, you can use the `Promise` API.
+executeMutation(ref).then((response) => {
+  const data = response.data;
+  console.log(data.sharedBooksellerExecutive_delete);
+});
+```
+
+## UpsertSharedChristianIncumbent
+You can execute the `UpsertSharedChristianIncumbent` mutation using the following action shortcut function, or by calling `executeMutation()` after calling the following `MutationRef` function, both of which are defined in [dataconnect-generated/index.d.ts](./index.d.ts):
+```typescript
+upsertSharedChristianIncumbent(vars: UpsertSharedChristianIncumbentVariables): MutationPromise<UpsertSharedChristianIncumbentData, UpsertSharedChristianIncumbentVariables>;
+
+interface UpsertSharedChristianIncumbentRef {
+  ...
+  /* Allow users to create refs without passing in DataConnect */
+  (vars: UpsertSharedChristianIncumbentVariables): MutationRef<UpsertSharedChristianIncumbentData, UpsertSharedChristianIncumbentVariables>;
+}
+export const upsertSharedChristianIncumbentRef: UpsertSharedChristianIncumbentRef;
+```
+You can also pass in a `DataConnect` instance to the action shortcut function or `MutationRef` function.
+```typescript
+upsertSharedChristianIncumbent(dc: DataConnect, vars: UpsertSharedChristianIncumbentVariables): MutationPromise<UpsertSharedChristianIncumbentData, UpsertSharedChristianIncumbentVariables>;
+
+interface UpsertSharedChristianIncumbentRef {
+  ...
+  (dc: DataConnect, vars: UpsertSharedChristianIncumbentVariables): MutationRef<UpsertSharedChristianIncumbentData, UpsertSharedChristianIncumbentVariables>;
+}
+export const upsertSharedChristianIncumbentRef: UpsertSharedChristianIncumbentRef;
+```
+
+If you need the name of the operation without creating a ref, you can retrieve the operation name by calling the `operationName` property on the upsertSharedChristianIncumbentRef:
+```typescript
+const name = upsertSharedChristianIncumbentRef.operationName;
+console.log(name);
+```
+
+### Variables
+The `UpsertSharedChristianIncumbent` mutation requires an argument of type `UpsertSharedChristianIncumbentVariables`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+
+```typescript
+export interface UpsertSharedChristianIncumbentVariables {
+  organisationCode: string;
+  incumbentCode: string;
+  name: string;
+  religiousHierarchy1?: string | null;
+  religiousHierarchy2?: string | null;
+  contact1?: string | null;
+  contact2?: string | null;
+  email?: string | null;
+  sourceSpreadsheetId: string;
+  sourceSheetId: number;
+  sourceSheetRow: number;
+  sourceValues: unknown;
+  importedAt: TimestampString;
+}
+```
+### Return Type
+Recall that executing the `UpsertSharedChristianIncumbent` mutation returns a `MutationPromise` that resolves to an object with a `data` property.
+
+The `data` property is an object of type `UpsertSharedChristianIncumbentData`, which is defined in [dataconnect-generated/index.d.ts](./index.d.ts). It has the following fields:
+```typescript
+export interface UpsertSharedChristianIncumbentData {
+  sharedChristianIncumbent_upsert: SharedChristianIncumbent_Key;
+}
+```
+### Using `UpsertSharedChristianIncumbent`'s action shortcut function
+
+```typescript
+import { getDataConnect } from 'firebase/data-connect';
+import { connectorConfig, upsertSharedChristianIncumbent, UpsertSharedChristianIncumbentVariables } from '@dataconnect/generated';
+
+// The `UpsertSharedChristianIncumbent` mutation requires an argument of type `UpsertSharedChristianIncumbentVariables`:
+const upsertSharedChristianIncumbentVars: UpsertSharedChristianIncumbentVariables = {
+  organisationCode: ..., 
+  incumbentCode: ..., 
+  name: ..., 
+  religiousHierarchy1: ..., // optional
+  religiousHierarchy2: ..., // optional
+  contact1: ..., // optional
+  contact2: ..., // optional
+  email: ..., // optional
+  sourceSpreadsheetId: ..., 
+  sourceSheetId: ..., 
+  sourceSheetRow: ..., 
+  sourceValues: ..., 
+  importedAt: ..., 
+};
+
+// Call the `upsertSharedChristianIncumbent()` function to execute the mutation.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await upsertSharedChristianIncumbent(upsertSharedChristianIncumbentVars);
+// Variables can be defined inline as well.
+const { data } = await upsertSharedChristianIncumbent({ organisationCode: ..., incumbentCode: ..., name: ..., religiousHierarchy1: ..., religiousHierarchy2: ..., contact1: ..., contact2: ..., email: ..., sourceSpreadsheetId: ..., sourceSheetId: ..., sourceSheetRow: ..., sourceValues: ..., importedAt: ..., });
+
+// You can also pass in a `DataConnect` instance to the action shortcut function.
+const dataConnect = getDataConnect(connectorConfig);
+const { data } = await upsertSharedChristianIncumbent(dataConnect, upsertSharedChristianIncumbentVars);
+
+console.log(data.sharedChristianIncumbent_upsert);
+
+// Or, you can use the `Promise` API.
+upsertSharedChristianIncumbent(upsertSharedChristianIncumbentVars).then((response) => {
+  const data = response.data;
+  console.log(data.sharedChristianIncumbent_upsert);
+});
+```
+
+### Using `UpsertSharedChristianIncumbent`'s `MutationRef` function
+
+```typescript
+import { getDataConnect, executeMutation } from 'firebase/data-connect';
+import { connectorConfig, upsertSharedChristianIncumbentRef, UpsertSharedChristianIncumbentVariables } from '@dataconnect/generated';
+
+// The `UpsertSharedChristianIncumbent` mutation requires an argument of type `UpsertSharedChristianIncumbentVariables`:
+const upsertSharedChristianIncumbentVars: UpsertSharedChristianIncumbentVariables = {
+  organisationCode: ..., 
+  incumbentCode: ..., 
+  name: ..., 
+  religiousHierarchy1: ..., // optional
+  religiousHierarchy2: ..., // optional
+  contact1: ..., // optional
+  contact2: ..., // optional
+  email: ..., // optional
+  sourceSpreadsheetId: ..., 
+  sourceSheetId: ..., 
+  sourceSheetRow: ..., 
+  sourceValues: ..., 
+  importedAt: ..., 
+};
+
+// Call the `upsertSharedChristianIncumbentRef()` function to get a reference to the mutation.
+const ref = upsertSharedChristianIncumbentRef(upsertSharedChristianIncumbentVars);
+// Variables can be defined inline as well.
+const ref = upsertSharedChristianIncumbentRef({ organisationCode: ..., incumbentCode: ..., name: ..., religiousHierarchy1: ..., religiousHierarchy2: ..., contact1: ..., contact2: ..., email: ..., sourceSpreadsheetId: ..., sourceSheetId: ..., sourceSheetRow: ..., sourceValues: ..., importedAt: ..., });
+
+// You can also pass in a `DataConnect` instance to the `MutationRef` function.
+const dataConnect = getDataConnect(connectorConfig);
+const ref = upsertSharedChristianIncumbentRef(dataConnect, upsertSharedChristianIncumbentVars);
+
+// Call `executeMutation()` on the reference to execute the mutation.
+// You can use the `await` keyword to wait for the promise to resolve.
+const { data } = await executeMutation(ref);
+
+console.log(data.sharedChristianIncumbent_upsert);
+
+// Or, you can use the `Promise` API.
+executeMutation(ref).then((response) => {
+  const data = response.data;
+  console.log(data.sharedChristianIncumbent_upsert);
 });
 ```
 

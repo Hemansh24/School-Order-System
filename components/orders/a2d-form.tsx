@@ -4,21 +4,22 @@ import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { convertAmbiguousOrderAction } from "@/app/orders/a2d/actions";
 import { a2dSchema, a2dSchoolBelongsToGroup, calculateA2DBalance, type A2DInput } from "@/lib/a2d";
-import { ExecutivePicker, type ExecutiveOption, type ExecutiveValue } from "./executive-picker";
+import { ExecutivePicker, type ExecutiveValue } from "./executive-picker";
 import { Card } from "@/components/ui";
+import { allowedExecutiveSources, eligibleExecutiveOptions } from "@/lib/executive-eligibility";
+import type { getExecutiveReferenceData } from "@/lib/services/executives";
 
 type School = { schoolCode: string; schoolName: string; groupCode: string | null; referenceCodes: string[] };
 const inputClass = "rounded-md border border-line bg-surface px-3 py-2 text-sm";
 const keyFor = (school: string, item: string) => JSON.stringify([school, item]);
 
-export function A2DForm({ sourceId, orderNo, updatedAt, items, schools, groups, executives, executiveDefaults }: {
+export function A2DForm({ sourceId, orderNo, updatedAt, items, schools, groups, executives, executiveDefaults, booksellerExecutives, christianExecutives, christianExecutiveGroupCodes, billingToType, billingToCode }: {
   sourceId: number; orderNo: number; updatedAt: string;
   items: { itemCode: string; itemName: string; groupedQuantity: number }[];
   schools: School[];
   groups: { groupCode: string; groupName: string; sourceType: string }[];
-  executives: ExecutiveOption[];
-  executiveDefaults: { schoolCode: string; incumbentCode: string | null; name: string }[];
-}) {
+  billingToType: string; billingToCode: string | null;
+} & Awaited<ReturnType<typeof getExecutiveReferenceData>>) {
   const router = useRouter();
   const [mode, setMode] = useState<A2DInput["mode"]>("multiple_schools");
   const [groupCode, setGroupCode] = useState("");
@@ -35,6 +36,15 @@ export function A2DForm({ sourceId, orderNo, updatedAt, items, schools, groups, 
   const pooled = mode === "multiple_schools" || mode === "multiple_group";
   const group = mode.endsWith("group");
   const selectedGroup = groups.find(row => row.groupCode === groupCode);
+  const allowedSources = allowedExecutiveSources({ booksellerBilling: billingToType === "vendor",
+    christianBilling: christianExecutiveGroupCodes.includes(billingToCode ?? ""),
+    christianEndUsers: group && selectedGroup?.sourceType === "CHRISTIAN" });
+  const eligibleExecutives = eligibleExecutiveOptions(executives, booksellerExecutives, christianExecutives, allowedSources);
+  function defaultExecutive(school: School, sources = allowedSources) {
+    const saved = executiveDefaults.find(row => school.referenceCodes.includes(row.schoolCode) && sources.includes(row.executiveSource));
+    return { incumbentCode: saved?.incumbentCode ?? null, name: saved?.name ?? "", executiveSource: saved?.executiveSource,
+      booksellerExecutiveId: saved?.booksellerExecutiveId, christianIncumbentId: saved?.christianIncumbentId, updateDefault: false };
+  }
   const matchingGroups = groups.filter(row => !groupSearch.trim() || [row.groupCode, row.groupName].some(value => value.toLowerCase().includes(groupSearch.trim().toLowerCase())));
   const selectedSchools = schools.filter(school => selected.includes(school.schoolCode));
   const candidates = schools.filter(school => (!group || !!selectedGroup && a2dSchoolBelongsToGroup(school.groupCode, selectedGroup)) && (!search.trim() || [school.schoolName, ...school.referenceCodes].some(value => value.toLowerCase().includes(search.trim().toLowerCase()))));
@@ -47,8 +57,7 @@ export function A2DForm({ sourceId, orderNo, updatedAt, items, schools, groups, 
       const next = { ...previous };
       for (const code of removed) delete next[code];
       if (checked) {
-        const saved = executiveDefaults.find(row => school.referenceCodes.includes(row.schoolCode));
-        next[school.schoolCode] = { incumbentCode: saved?.incumbentCode ?? null, name: saved?.name ?? "", updateDefault: false };
+        next[school.schoolCode] = defaultExecutive(school);
       }
       return next;
     });
@@ -58,12 +67,13 @@ export function A2DForm({ sourceId, orderNo, updatedAt, items, schools, groups, 
     setGroupCode(code);
     resetSelection();
     const nextGroup = groups.find(row => row.groupCode === code);
+    const nextSources = allowedExecutiveSources({ booksellerBilling: billingToType === "vendor",
+      christianBilling: christianExecutiveGroupCodes.includes(billingToCode ?? ""), christianEndUsers: nextGroup?.sourceType === "CHRISTIAN" });
     if (nextGroup?.sourceType !== "GS") return;
     const members = schools.filter(school => a2dSchoolBelongsToGroup(school.groupCode, nextGroup));
     setSelected(members.map(school => school.schoolCode));
     setAssignments(Object.fromEntries(members.map(school => {
-      const saved = executiveDefaults.find(row => school.referenceCodes.includes(row.schoolCode));
-      return [school.schoolCode, { incumbentCode: saved?.incumbentCode ?? null, name: saved?.name ?? "", updateDefault: false }];
+      return [school.schoolCode, defaultExecutive(school, nextSources)];
     })));
   }
   function prepareReview() {
@@ -129,7 +139,7 @@ export function A2DForm({ sourceId, orderNo, updatedAt, items, schools, groups, 
         {(!group || selectedGroup) && !candidates.length ? <p role="status" className="text-sm text-muted">{search.trim() ? "No schools match this search. Clear the search to see available schools." : selectedGroup?.sourceType === "GS" ? "This GS group has no member schools. Update its membership before converting an order." : "No schools are available."}</p> : null}
         <p className="text-sm font-semibold">{selected.length} end users selected</p>
       </Card>
-      {selectedSchools.map(school => <Card key={school.schoolCode} className="space-y-4 p-5"><div className="flex justify-between gap-3"><h3 className="font-semibold">{school.schoolCode} — {school.schoolName}</h3><button type="button" className="text-sm text-danger-strong" onClick={() => toggleSchool(school, false)}>Remove school</button></div><ExecutivePicker options={executives} value={assignments[school.schoolCode] ?? { name: "" }} onChange={value => setAssignments(previous => ({ ...previous, [school.schoolCode]: { ...value, updateDefault: true } }))} />{!pooled ? quantityTable(school.schoolCode) : null}</Card>)}
+      {selectedSchools.map(school => <Card key={school.schoolCode} className="space-y-4 p-5"><div className="flex justify-between gap-3"><h3 className="font-semibold">{school.schoolCode} — {school.schoolName}</h3><button type="button" className="text-sm text-danger-strong" onClick={() => toggleSchool(school, false)}>Remove school</button></div><ExecutivePicker options={eligibleExecutives} value={assignments[school.schoolCode] ?? { name: "" }} onChange={value => setAssignments(previous => ({ ...previous, [school.schoolCode]: { ...value, updateDefault: true } }))} />{!pooled ? quantityTable(school.schoolCode) : null}</Card>)}
       {pooled && selected.length ? <Card className="p-5"><h3 className="mb-3 font-semibold">Pooled item quantities</h3>{quantityTable("")}</Card> : null}
       <button className="rounded-md bg-brand px-4 py-2 font-semibold text-ink disabled:opacity-50" disabled={!selected.length} onClick={prepareReview}>Review conversion</button>
     </fieldset>}

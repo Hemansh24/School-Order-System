@@ -105,6 +105,20 @@ function upsertSharedSchoolWiseDiscount(dcOrVarsOrOptions, varsOrOptions, option
 }
 exports.upsertSharedSchoolWiseDiscount = upsertSharedSchoolWiseDiscount;
 
+function deleteSharedBooksellerExecutive(dcOrVarsOrOptions, varsOrOptions, options) {
+  const { dc: dcInstance, vars: inputVars, options: inputOpts} = validateAdminArgs(connectorConfig, dcOrVarsOrOptions, varsOrOptions, options, true, true);
+  dcInstance.useGen(true);
+  return dcInstance.executeMutation('DeleteSharedBooksellerExecutive', inputVars, inputOpts);
+}
+exports.deleteSharedBooksellerExecutive = deleteSharedBooksellerExecutive;
+
+function upsertSharedChristianIncumbent(dcOrVarsOrOptions, varsOrOptions, options) {
+  const { dc: dcInstance, vars: inputVars, options: inputOpts} = validateAdminArgs(connectorConfig, dcOrVarsOrOptions, varsOrOptions, options, true, true);
+  dcInstance.useGen(true);
+  return dcInstance.executeMutation('UpsertSharedChristianIncumbent', inputVars, inputOpts);
+}
+exports.upsertSharedChristianIncumbent = upsertSharedChristianIncumbent;
+
 function listOrganisations(dcOrVarsOrOptions, varsOrOptions, options) {
   const { dc: dcInstance, vars: inputVars, options: inputOpts} = validateAdminArgs(connectorConfig, dcOrVarsOrOptions, varsOrOptions, options, true, false);
   dcInstance.useGen(true);
@@ -237,4 +251,25 @@ function listSharedSchoolWiseDiscounts(dcOrVarsOrOptions, varsOrOptions, options
   return dcInstance.executeQuery('ListSharedSchoolWiseDiscounts', inputVars, inputOpts);
 }
 exports.listSharedSchoolWiseDiscounts = listSharedSchoolWiseDiscounts;
+
+function listSharedBooksellerExecutiveKeys(dcOrVarsOrOptions, varsOrOptions, options) {
+  const { dc: dcInstance, vars: inputVars, options: inputOpts} = validateAdminArgs(connectorConfig, dcOrVarsOrOptions, varsOrOptions, options, true, false);
+  dcInstance.useGen(true);
+  return dcInstance.executeQuery('ListSharedBooksellerExecutiveKeys', inputVars, inputOpts);
+}
+exports.listSharedBooksellerExecutiveKeys = listSharedBooksellerExecutiveKeys;
+
+function listSharedChristianIncumbents(dcOrVarsOrOptions, varsOrOptions, options) {
+  const { dc: dcInstance, vars: inputVars, options: inputOpts} = validateAdminArgs(connectorConfig, dcOrVarsOrOptions, varsOrOptions, options, true, false);
+  dcInstance.useGen(true);
+  return dcInstance.executeQuery('ListSharedChristianIncumbents', inputVars, inputOpts);
+}
+exports.listSharedChristianIncumbents = listSharedChristianIncumbents;
+
+function listSharedOrderSchoolExecutives(dcOrVarsOrOptions, varsOrOptions, options) {
+  const { dc: dcInstance, vars: inputVars, options: inputOpts} = validateAdminArgs(connectorConfig, dcOrVarsOrOptions, varsOrOptions, options, true, false);
+  dcInstance.useGen(true);
+  return dcInstance.executeQuery('ListSharedOrderSchoolExecutives', inputVars, inputOpts);
+}
+exports.listSharedOrderSchoolExecutives = listSharedOrderSchoolExecutives;
 
